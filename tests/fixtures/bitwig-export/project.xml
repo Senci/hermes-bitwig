@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<!-- Written by hand after the example in the DAWproject v1.0.0 README. Not a real Bitwig export.
+     At 100 BPM one beat lasts 0.6 seconds. -->
+<Project version="1.0">
+  <Application name="Bitwig Studio" version="5.0"/>
+  <Transport>
+    <Tempo max="666.000000" min="20.000000" unit="bpm" value="100.000000" id="id0" name="Tempo"/>
+    <TimeSignature denominator="4" numerator="4" id="id1"/>
+  </Transport>
+  <Structure>
+    <Track contentType="tracks" loaded="true" id="group" name="Band">
+      <Channel audioChannels="2" destination="masterCh" role="submix" solo="false" id="groupCh">
+        <Volume max="2.000000" min="0.000000" unit="linear" value="1.000000" id="id2" name="Volume"/>
+      </Channel>
+      <Track contentType="notes" loaded="true" id="bass" name="Bass" color="#a2eabf">
+        <Channel audioChannels="2" destination="groupCh" role="regular" solo="false" id="bassCh">
+          <Devices>
+            <ClapPlugin deviceID="org.example.synth" deviceName="Example Synth" deviceRole="instrument" loaded="true" id="id3" name="Example Synth">
+              <Parameters/>
+              <Enabled value="true" id="id4" name="On/Off"/>
+            </ClapPlugin>
+          </Devices>
+          <Mute value="false" id="id5" name="Mute"/>
+          <Pan max="1.000000" min="0.000000" unit="normalized" value="0.250000" id="id6" name="Pan"/>
+          <Volume max="2.000000" min="0.000000" unit="linear" value="0.501187" id="bassVol" name="Volume"/>
+        </Channel>
+      </Track>
+      <Track contentType="notes" loaded="true" id="keys" name="Keys">
+        <Channel audioChannels="2" destination="groupCh" role="regular" solo="false" id="keysCh">
+          <Mute value="true" id="id7" name="Mute"/>
+          <Pan max="1.000000" min="0.000000" unit="normalized" value="0.500000" id="id8" name="Pan"/>
+          <Volume max="2.000000" min="0.000000" unit="linear" value="1.000000" id="id9" name="Volume"/>
+        </Channel>
+      </Track>
+    </Track>
+    <Track contentType="audio" loaded="true" id="vox" name="Vox">
+      <Channel audioChannels="2" destination="masterCh" role="regular" solo="false" id="voxCh"/>
+    </Track>
+    <Track contentType="notes" loaded="true" id="unused" name="Unused"/>
+    <Track contentType="audio notes" loaded="true" id="master" name="Master">
+      <Channel audioChannels="2" role="master" solo="false" id="masterCh">
+        <Volume max="2.000000" min="0.000000" unit="linear" value="0.700000" id="id10" name="Volume"/>
+      </Channel>
+    </Track>
+  </Structure>
+  <Arrangement id="id11">
+    <Lanes timeUnit="beats" id="id12">
+      <Lanes track="bass" id="id13">
+        <Clips id="id14">
+          <Clip time="0.0" duration="16.0" playStart="0.0" loopStart="0.0" loopEnd="4.0" name="Merged">
+            <Notes id="id15">
+              <Note time="0.000000" duration="0.500000" channel="0" key="36" vel="0.787402" rel="0.787402"/>
+              <Note time="1.500000" duration="0.500000" channel="0" key="38" vel="0.629921" rel="0.787402"/>
+            </Notes>
+          </Clip>
+          <!-- Starts two beats into its loop -->
+          <Clip time="16.0" duration="4.0" playStart="2.0" loopStart="0.0" loopEnd="4.0">
+            <Notes id="id16">
+              <Note time="0.000000" duration="0.500000" channel="0" key="36" vel="0.787402" rel="0.787402"/>
+              <Note time="1.500000" duration="0.500000" channel="0" key="38" vel="0.629921" rel="0.787402"/>
+            </Notes>
+          </Clip>
+        </Clips>
+        <Points unit="linear" id="id17">
+          <Target parameter="bassVol"/>
+          <RealPoint time="0.000000" value="0.501187" interpolation="linear"/>
+        </Points>
+      </Lanes>
+      <Lanes track="keys" timeUnit="seconds" id="id18">
+        <Clips id="id19">
+          <!-- Beats 16 to 24, content in beats -->
+          <Clip time="9.6" duration="4.8" contentTimeUnit="beats" playStart="0.0">
+            <Notes id="id20">
+              <Note time="0.000000" duration="2.000000" channel="0" key="60" vel="0.787402" rel="0.787402"/>
+              <Note time="4.000000" duration="4.000000" channel="1" key="64" vel="0.787402" rel="0.787402"/>
+            </Notes>
+          </Clip>
+          <!-- Beats 24 to 28, content in seconds -->
+          <Clip time="14.4" duration="2.4" playStart="0.0">
+            <Notes id="id21">
+              <Note time="1.200000" duration="0.600000" channel="0" key="67" vel="0.787402" rel="0.787402"/>
+            </Notes>
+          </Clip>
+        </Clips>
+      </Lanes>
+      <Lanes track="vox" id="id22">
+        <Clips id="id23">
+          <Clip time="0.0" duration="8.0" contentTimeUnit="seconds" playStart="0.0" name="Take">
+            <Audio channels="1" duration="4.8" sampleRate="48000" id="id24">
+              <File path="audio/take.wav"/>
+            </Audio>
+          </Clip>
+        </Clips>
+      </Lanes>
+      <Lanes track="master" id="id25">
+        <Clips id="id26"/>
+      </Lanes>
+    </Lanes>
+    <Markers id="id27">
+      <Marker time="0.0" name="Intro"/>
+      <Marker time="16.0" name="Break"/>
+    </Markers>
+  </Arrangement>
+  <Scenes>
+    <Scene id="id28" name="Intro">
+      <Lanes id="id29">
+        <ClipSlot track="bass" hasStop="true" id="id30">
+          <Clip time="0.0" duration="4.0" playStart="0.0" loopStart="0.0" loopEnd="4.0" name="Bass loop">
+            <Notes id="id31">
+              <Note time="0.000000" duration="0.500000" channel="0" key="36" vel="0.787402" rel="0.787402"/>
+              <Note time="1.500000" duration="0.500000" channel="0" key="38" vel="0.629921" rel="0.787402"/>
+            </Notes>
+          </Clip>
+        </ClipSlot>
+        <ClipSlot track="keys" hasStop="true" id="id32"/>
+      </Lanes>
+    </Scene>
+  </Scenes>
+</Project>

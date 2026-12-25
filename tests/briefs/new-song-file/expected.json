@@ -1,0 +1,93 @@
+{
+  "format": 1,
+  "title": "brief-new-song-file",
+  "tempo": 108,
+  "timeSignature": "3/4",
+  "tracks": [
+    {"name": "Pad", "volumeDb": -12, "device": "Polysynth"},
+    {"name": "Bass", "volumeDb": -7, "device": "Polymer"},
+    {"name": "Melody", "volumeDb": -5, "pan": 0.1, "device": "FM-4"}
+  ],
+  "clips": [
+    {
+      "id": "pad-loop", "track": "Pad", "name": "Pad Loop", "lengthBeats": 12, "stepsPerBeat": 4,
+      "notes": [
+        {"beat": 0, "pitch": 62, "velocity": 64, "duration": 3},
+        {"beat": 0, "pitch": 65, "velocity": 64, "duration": 3},
+        {"beat": 0, "pitch": 69, "velocity": 64, "duration": 3},
+        {"beat": 3, "pitch": 62, "velocity": 64, "duration": 3},
+        {"beat": 3, "pitch": 65, "velocity": 64, "duration": 3},
+        {"beat": 3, "pitch": 70, "velocity": 64, "duration": 3},
+        {"beat": 6, "pitch": 60, "velocity": 64, "duration": 3},
+        {"beat": 6, "pitch": 65, "velocity": 64, "duration": 3},
+        {"beat": 6, "pitch": 69, "velocity": 64, "duration": 3},
+        {"beat": 9, "pitch": 60, "velocity": 64, "duration": 3},
+        {"beat": 9, "pitch": 64, "velocity": 64, "duration": 3},
+        {"beat": 9, "pitch": 67, "velocity": 64, "duration": 3}
+      ]
+    },
+    {
+      "id": "pad-end", "track": "Pad", "name": "Pad End", "lengthBeats": 12, "loop": {"enabled": false, "startBeats": 0, "lengthBeats": 12}, "stepsPerBeat": 4,
+      "notes": [
+        {"beat": 0, "pitch": 62, "velocity": 56, "duration": 11},
+        {"beat": 0, "pitch": 65, "velocity": 56, "duration": 11},
+        {"beat": 0, "pitch": 69, "velocity": 56, "duration": 11}
+      ]
+    },
+    {
+      "id": "bass-loop", "track": "Bass", "name": "Bass Loop", "lengthBeats": 12, "stepsPerBeat": 4,
+      "notes": [
+        {"beat": 0, "pitch": 38, "velocity": 96, "duration": 2},
+        {"beat": 2, "pitch": 38, "velocity": 78, "duration": 1},
+        {"beat": 3, "pitch": 34, "velocity": 96, "duration": 2},
+        {"beat": 5, "pitch": 34, "velocity": 78, "duration": 1},
+        {"beat": 6, "pitch": 41, "velocity": 96, "duration": 2},
+        {"beat": 8, "pitch": 41, "velocity": 78, "duration": 1},
+        {"beat": 9, "pitch": 36, "velocity": 96, "duration": 2},
+        {"beat": 11, "pitch": 36, "velocity": 78, "duration": 1}
+      ]
+    },
+    {
+      "id": "bass-end", "track": "Bass", "name": "Bass End", "lengthBeats": 12, "loop": {"enabled": false, "startBeats": 0, "lengthBeats": 12}, "stepsPerBeat": 4,
+      "notes": [
+        {"beat": 0, "pitch": 38, "velocity": 80, "duration": 11}
+      ]
+    },
+    {
+      "id": "melody-theme", "track": "Melody", "name": "Melody Theme", "lengthBeats": 24, "stepsPerBeat": 96,
+      "notes": [
+        {"beat": 0, "pitch": 74, "velocity": 90, "duration": 2},
+        {"beat": 2, "pitch": 76, "velocity": 90, "duration": 1},
+        {"beat": 3, "pitch": 77, "velocity": 90, "duration": 2},
+        {"beat": 5, "pitch": 74, "velocity": 90, "duration": 1},
+        {"beat": 6, "pitch": 72, "velocity": 90, "duration": 2.5},
+        {"beat": 9, "pitch": 67, "velocity": 75, "duration": 0.25},
+        {"beat": 9.333333, "pitch": 69, "velocity": 75, "duration": 0.25},
+        {"beat": 9.666667, "pitch": 72, "velocity": 75, "duration": 0.25},
+        {"beat": 10, "pitch": 76, "velocity": 90, "duration": 2},
+        {"beat": 12, "pitch": 77, "velocity": 90, "duration": 2},
+        {"beat": 14, "pitch": 81, "velocity": 90, "duration": 1},
+        {"beat": 15, "pitch": 77, "velocity": 90, "duration": 2},
+        {"beat": 17, "pitch": 74, "velocity": 90, "duration": 1},
+        {"beat": 18, "pitch": 72, "velocity": 90, "duration": 2.5},
+        {"beat": 21, "pitch": 76, "velocity": 75, "duration": 0.25},
+        {"beat": 21.333333, "pitch": 74, "velocity": 75, "duration": 0.25},
+        {"beat": 21.666667, "pitch": 72, "velocity": 75, "duration": 0.25},
+        {"beat": 22, "pitch": 67, "velocity": 90, "duration": 2}
+      ]
+    }
+  ],
+  "scenes": [],
+  "arrangement": [
+    {"clip": "pad-loop", "startBeats": 0, "lengthBeats": 60},
+    {"clip": "pad-end", "startBeats": 60, "lengthBeats": 12},
+    {"clip": "bass-loop", "startBeats": 12, "lengthBeats": 48},
+    {"clip": "bass-end", "startBeats": 60, "lengthBeats": 12},
+    {"clip": "melody-theme", "startBeats": 12, "lengthBeats": 48}
+  ],
+  "markers": [
+    {"name": "Intro", "positionBeats": 0},
+    {"name": "Theme", "positionBeats": 12},
+    {"name": "Ending", "positionBeats": 60}
+  ]
+}

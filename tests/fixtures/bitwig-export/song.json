@@ -1,0 +1,42 @@
+{
+  "format": 1,
+  "title": "Export fixture",
+  "tempo": 100,
+  "tracks": [
+    {"name": "Bass", "volumeDb": -6, "pan": -0.5},
+    {"name": "Keys", "mute": true},
+    {"name": "Vox", "kind": "audio"}
+  ],
+  "clips": [
+    {
+      "id": "bass", "track": "Bass", "name": "Bass loop", "lengthBeats": 4,
+      "notes": [
+        {"beat": 0, "pitch": 36, "duration": 0.5},
+        {"beat": 1.5, "pitch": 38, "velocity": 80, "duration": 0.5}
+      ]
+    },
+    {
+      "id": "turn", "track": "Bass", "name": "Turn", "lengthBeats": 4,
+      "notes": [
+        {"beat": 2, "pitch": 36, "duration": 0.5},
+        {"beat": 3.5, "pitch": 38, "velocity": 80, "duration": 0.5}
+      ]
+    },
+    {
+      "id": "keys", "track": "Keys", "name": "Keys", "lengthBeats": 12, "loop": {"enabled": false},
+      "notes": [
+        {"beat": 0, "pitch": 60, "duration": 2},
+        {"beat": 4, "pitch": 64, "duration": 4, "channel": 1},
+        {"beat": 10, "pitch": 67, "duration": 1}
+      ]
+    }
+  ],
+  "scenes": [{"name": "Intro", "clips": ["bass"]}],
+  "arrangement": [
+    {"clip": "bass", "startBeats": 0, "lengthBeats": 8},
+    {"clip": "bass", "startBeats": 8, "lengthBeats": 8},
+    {"clip": "turn", "startBeats": 16, "lengthBeats": 4},
+    {"clip": "keys", "startBeats": 16, "lengthBeats": 12}
+  ],
+  "markers": [{"name": "Intro", "positionBeats": 0}, {"name": "Break", "positionBeats": 16}]
+}

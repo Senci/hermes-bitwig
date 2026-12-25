@@ -1,0 +1,96 @@
+{
+  "format": 1,
+  "title": "brief-new-song-live",
+  "tempo": 96,
+  "timeSignature": "4/4",
+  "tracks": [
+    {"name": "Kick", "device": "v8 Kick"},
+    {"name": "Hat", "volumeDb": -9, "pan": 0.2, "device": "v8 Hat"},
+    {"name": "Bass", "volumeDb": -6, "device": "Polymer"},
+    {"name": "Keys", "volumeDb": -10, "pan": -0.15, "device": "Polysynth"}
+  ],
+  "clips": [
+    {
+      "id": "kick-verse", "track": "Kick", "name": "Kick Verse", "lengthBeats": 4, "stepsPerBeat": 4,
+      "notes": [
+        {"beat": 0, "pitch": 36, "velocity": 110, "duration": 0.25},
+        {"beat": 2.5, "pitch": 36, "velocity": 96, "duration": 0.25}
+      ]
+    },
+    {
+      "id": "bass-verse", "track": "Bass", "name": "Bass Verse", "lengthBeats": 8, "stepsPerBeat": 4,
+      "notes": [
+        {"beat": 0, "pitch": 45, "velocity": 100, "duration": 1.5},
+        {"beat": 1.5, "pitch": 45, "velocity": 80, "duration": 0.5},
+        {"beat": 3, "pitch": 43, "velocity": 88, "duration": 1},
+        {"beat": 4, "pitch": 41, "velocity": 100, "duration": 1.5},
+        {"beat": 5.5, "pitch": 41, "velocity": 80, "duration": 0.5},
+        {"beat": 7, "pitch": 43, "velocity": 88, "duration": 1}
+      ]
+    },
+    {
+      "id": "kick-chorus", "track": "Kick", "name": "Kick Chorus", "lengthBeats": 4, "stepsPerBeat": 4,
+      "notes": [
+        {"beat": 0, "pitch": 36, "velocity": 115, "duration": 0.25},
+        {"beat": 1, "pitch": 36, "velocity": 115, "duration": 0.25},
+        {"beat": 2, "pitch": 36, "velocity": 115, "duration": 0.25},
+        {"beat": 3, "pitch": 36, "velocity": 115, "duration": 0.25}
+      ]
+    },
+    {
+      "id": "hat-chorus", "track": "Hat", "name": "Hat Chorus", "lengthBeats": 4, "stepsPerBeat": 16,
+      "notes": [
+        {"beat": 0, "pitch": 42, "velocity": 70, "duration": 0.25},
+        {"beat": 0.5625, "pitch": 42, "velocity": 95, "duration": 0.25},
+        {"beat": 1, "pitch": 42, "velocity": 70, "duration": 0.25},
+        {"beat": 1.5625, "pitch": 42, "velocity": 95, "duration": 0.25},
+        {"beat": 2, "pitch": 42, "velocity": 70, "duration": 0.25},
+        {"beat": 2.5625, "pitch": 42, "velocity": 95, "duration": 0.25},
+        {"beat": 3, "pitch": 42, "velocity": 70, "duration": 0.25},
+        {"beat": 3.5625, "pitch": 42, "velocity": 95, "duration": 0.25}
+      ]
+    },
+    {
+      "id": "bass-chorus", "track": "Bass", "name": "Bass Chorus", "lengthBeats": 16, "stepsPerBeat": 4,
+      "notes": [
+        {"beat": 0, "pitch": 45, "velocity": 104, "duration": 1.5},
+        {"beat": 2, "pitch": 45, "velocity": 90, "duration": 1.5},
+        {"beat": 4, "pitch": 41, "velocity": 104, "duration": 1.5},
+        {"beat": 6, "pitch": 41, "velocity": 90, "duration": 1.5},
+        {"beat": 8, "pitch": 48, "velocity": 104, "duration": 1.5},
+        {"beat": 10, "pitch": 48, "velocity": 90, "duration": 1.5},
+        {"beat": 12, "pitch": 43, "velocity": 104, "duration": 1.5},
+        {"beat": 14, "pitch": 43, "velocity": 90, "duration": 1.5}
+      ]
+    },
+    {
+      "id": "keys-chorus", "track": "Keys", "name": "Keys Chorus", "lengthBeats": 16, "stepsPerBeat": 4,
+      "notes": [
+        {"beat": 0, "pitch": 57, "velocity": 80, "duration": 3.5},
+        {"beat": 0, "pitch": 60, "velocity": 80, "duration": 3.5},
+        {"beat": 0, "pitch": 64, "velocity": 80, "duration": 3.5},
+        {"beat": 4, "pitch": 57, "velocity": 80, "duration": 3.5},
+        {"beat": 4, "pitch": 60, "velocity": 80, "duration": 3.5},
+        {"beat": 4, "pitch": 65, "velocity": 80, "duration": 3.5},
+        {"beat": 8, "pitch": 55, "velocity": 80, "duration": 3.5},
+        {"beat": 8, "pitch": 60, "velocity": 80, "duration": 3.5},
+        {"beat": 8, "pitch": 64, "velocity": 80, "duration": 3.5},
+        {"beat": 12, "pitch": 55, "velocity": 80, "duration": 3.5},
+        {"beat": 12, "pitch": 59, "velocity": 80, "duration": 3.5},
+        {"beat": 12, "pitch": 62, "velocity": 80, "duration": 3.5}
+      ]
+    }
+  ],
+  "scenes": [
+    {"name": "Verse", "clips": ["kick-verse", "bass-verse"]},
+    {"name": "Chorus", "clips": ["kick-chorus", "hat-chorus", "bass-chorus", "keys-chorus"]}
+  ],
+  "arrangement": [
+    {"clip": "kick-verse", "startBeats": 0, "lengthBeats": 32},
+    {"clip": "bass-verse", "startBeats": 0, "lengthBeats": 32},
+    {"clip": "kick-chorus", "startBeats": 32, "lengthBeats": 32},
+    {"clip": "hat-chorus", "startBeats": 32, "lengthBeats": 32},
+    {"clip": "bass-chorus", "startBeats": 32, "lengthBeats": 32},
+    {"clip": "keys-chorus", "startBeats": 32, "lengthBeats": 32}
+  ]
+}

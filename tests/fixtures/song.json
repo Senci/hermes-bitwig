@@ -1,0 +1,51 @@
+{
+  "format": 1,
+  "title": "Tëst & <Song> \"1\"",
+  "tempo": 97.5,
+  "timeSignature": "6/8",
+  "tracks": [
+    {"name": "Bass & <Sub>", "color": "#3366CC", "volumeDb": -6, "pan": -0.5, "device": "Polymer"},
+    {"name": "Keys", "kind": "instrument", "volumeDb": 3, "pan": 1, "mute": true},
+    {"name": "Vox", "kind": "audio", "volumeDb": -120, "pan": -1}
+  ],
+  "clips": [
+    {
+      "id": "bass-a", "track": "Bass & <Sub>", "name": "Looped", "lengthBeats": 4, "color": "#AA0011",
+      "notes": [
+        {"beat": 0, "pitch": 36, "velocity": 127, "duration": 0.5},
+        {"beat": 3, "pitch": 38, "velocity": 1, "duration": 1, "channel": 15}
+      ]
+    },
+    {
+      "id": "keys-a", "track": "Keys", "name": "One shot", "lengthBeats": 4, "loop": {"enabled": false},
+      "notes": [
+        {"beat": 0.25, "pitch": 60, "duration": 1},
+        {"beat": 0.25, "pitch": 64, "duration": 1, "timbre": 0, "pan": 0, "gainDb": 0, "muted": false}
+      ]
+    },
+    {
+      "id": "bass-b", "track": "Bass & <Sub>", "name": "Triplets", "lengthBeats": 2, "stepsPerBeat": 3,
+      "notes": [
+        {"beat": 0, "pitch": 40, "duration": 0.25},
+        {"beat": 0.3333333333333333, "pitch": 41, "duration": 0.25},
+        {"beat": 1.6666666666666667, "pitch": 42, "duration": 0.25}
+      ]
+    },
+    {
+      "id": "keys-b", "track": "Keys", "name": "Late", "lengthBeats": 8, "stepsPerBeat": 960,
+      "loop": {"enabled": true, "startBeats": 4, "lengthBeats": 4},
+      "notes": [{"beat": 4.0010416666666667, "pitch": 72, "velocity": 64, "duration": 0.1}]
+    }
+  ],
+  "scenes": [
+    {"name": "Verse", "clips": ["bass-a", "keys-a"]},
+    {"name": "Empty", "clips": []},
+    {"name": "Break", "clips": ["keys-b"]}
+  ],
+  "arrangement": [
+    {"clip": "bass-a", "startBeats": 0, "lengthBeats": 10},
+    {"clip": "bass-b", "startBeats": 10, "lengthBeats": 3},
+    {"clip": "keys-a", "startBeats": 1.5, "lengthBeats": 8}
+  ],
+  "markers": [{"name": "Verse", "positionBeats": 0}, {"name": "Break", "positionBeats": 10.5}]
+}

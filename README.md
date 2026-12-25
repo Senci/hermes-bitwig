@@ -1,29 +1,69 @@
 # hermes-bitwig
 
-**Status: planning. There is nothing to install yet, and nothing here has been tested against a running Bitwig Studio.**
+A plugin for [Hermes Agent](https://github.com/NousResearch/hermes-agent) that lets the agent write and edit songs in Bitwig Studio.
 
-A planned plugin for [Hermes Agent](https://github.com/NousResearch/hermes-agent) 1.1+ that lets the agent write and edit songs in Bitwig Studio. The first target is Bitwig Studio 6.1 as a Flatpak on Linux.
+**Status: pre-release. Nothing here has been tested against a running Bitwig Studio yet.** Use throwaway projects only.
 
-## What v0.1 is meant to do
+## What it does
 
-- Create tracks, add instruments, write and edit clips and scenes, and set levels in the open project, reading each change back.
-- Record launcher clips into the Arranger.
-- Generate a new song as a [DAWproject](https://github.com/bitwig/dawproject) file, which you open in Bitwig yourself.
-- Summarise a DAWproject file that you exported from Bitwig.
+- **Live:** creates tracks, adds instruments, writes and edits Launcher clips and scenes, and sets levels in the open project, reading each change back. It can record Launcher clips into the Arranger.
+- **By file:** turns a song description into a new [DAWproject](https://github.com/bitwig/dawproject) file with tempo, markers and arrangement, which you open in Bitwig yourself. It can also summarise a DAWproject file you exported.
 
-It will not edit Arranger clips directly, edit automation curves or audio clips, or render audio. The [plan](docs/plan.md#7-out-of-scope-for-v01) has the full list.
+Live control comes from [agent-bridge-for-bitwig](https://github.com/zkyron-de/agent-bridge-for-bitwig/tree/v2.2.0), a separate MCP server that talks to its own controller script inside Bitwig. This plugin starts it and adds a workflow skill and a small Python script for the files.
 
-## How it will work
+## Requirements
 
-- **Live:** the plugin starts [agent-bridge-for-bitwig](https://github.com/zkyron-de/agent-bridge-for-bitwig/tree/v2.2.0), a separate MCP server. It talks to its own controller script inside Bitwig, which uses the public controller API.
-- **Files:** a small Python script writes and reads DAWproject files.
-- **Workflow:** a skill tells the agent how to go from a brief to a song and check the result.
+- Hermes Agent 1.1 or newer
+- Bitwig Studio 6.1; the target is the Flatpak on Linux
+- Node.js 20 or newer, with `npx` on the `PATH` Hermes uses
+- Python 3.11 or newer for the DAWproject script
 
-## Boundaries
+## Install
+
+1. Start Bitwig once so that it creates its user folder. Then install the bridge's controller script and secret:
+
+   ```sh
+   npx -y agent-bridge-for-bitwig@2.2.0 setup
+   ```
+
+2. In Bitwig, open Settings > Controllers > Add Controller and choose Agent Bridge for Bitwig.
+
+3. Install and enable the plugin:
+
+   ```sh
+   hermes plugins install Senci/hermes-bitwig/plugin --no-enable
+   hermes plugins enable bitwig
+   ```
+
+4. Start a new Hermes session with a Bitwig project open and ask: "Which Bitwig project is open?"
+
+Do step 1 first: without the secret the bridge does not start. The [setup guide](plugin/skills/bitwig/references/setup.md) has the details, checks and troubleshooting.
+
+To remove the plugin, run `hermes plugins remove bitwig`. The controller script, secret and log stay until you [uninstall the bridge](https://github.com/zkyron-de/agent-bridge-for-bitwig/blob/v2.2.0/docs/setup.md#uninstall).
+
+## Examples
+
+- "Create a bass track with Polymer and write a four-bar line in A minor at 124 BPM."
+- "In the clip Bass A, move the last note up an octave. Change nothing else."
+- "Record the Verse and Chorus scenes into the Arranger, 16 bars each."
+- "Write a two-minute ambient piece as a DAWproject file with markers for each section."
+- "Summarise the arrangement in this exported DAWproject file."
+
+## Limits
+
+- Existing Arranger clips cannot be edited directly. Recording into the Arranger covers the first eight scenes and at most 1024 beats at a time.
+- No editing of automation curves or audio clips, and no audio export.
+- You open, create, close and export projects yourself.
+- Generated files contain no instruments. The agent can add them live after you open the file.
+- A DAWproject export is only read, never imported back as an edit, because the format does not keep everything in a Bitwig project.
+
+More: [limits](plugin/skills/bitwig/references/limits.md), [song format](plugin/skills/bitwig/references/song-format.md).
+
+## Safety
 
 - The plugin never generates or edits `.bwproject` files itself, and its script never overwrites a file. The bridge can trigger Bitwig's own Save, which updates the open project file; the agent is told to do that only when you ask.
-- It does not depend on Bitwig's private internals.
 - The agent is told to name the open project first, and to change an existing song only with your consent and a saved copy. This is guidance to the agent, not a technical lock.
+- It does not depend on Bitwig's private internals.
 
 ## Network and local data
 
@@ -31,14 +71,27 @@ These points come from the bridge's documentation and source; we have not checke
 
 - Bitwig opens the bridge's UDP port 50701 on all network interfaces, and the controller API offers no way to limit it. Requests without a per-install secret are dropped. Block incoming UDP 50701 in your firewall if you do not trust your network ([bridge security policy](https://github.com/zkyron-de/agent-bridge-for-bitwig/blob/v2.2.0/SECURITY.md)).
 - Any program running as your user can read the secret and control the bridge.
-- The bridge logs requests and replies, including notes, to a file in your user configuration folder.
-- `npx` downloads the bridge from npm. Its version will be pinned, but its own dependencies use version ranges, and the package has no provenance attestation.
+- The bridge logs requests and replies, including notes, to a file in your user configuration folder, and never deletes old entries.
+- `npx` downloads the bridge from npm. Its version is pinned, but its own dependencies use version ranges, and the package has no provenance attestation.
 
-## Documents
+What the agent reads from your project also goes to the model provider you use with Hermes.
 
-- [Goal](docs/goal.md): what v0.1 must achieve
-- [Plan](docs/plan.md): architecture, decisions, milestones
-- [Research](docs/research.md): findings, sources, open questions
+## Tested versions
+
+None yet. The bridge's author reports testing version 2.2.0 with Bitwig Studio 6.1.7, on Linux as a Flatpak.
+
+## Development
+
+The tests need Python 3.11 or newer and `xmllint` (Debian and Ubuntu: `libxml2-utils`). They do not need Bitwig.
+
+```sh
+python -m pip install -r requirements-dev.txt
+python -m pytest
+hermes plugins validate plugin
+hermes plugins doctor plugin --ci
+```
+
+Contributors and agents start with [AGENTS.md](AGENTS.md). Background: [goal](docs/goal.md), [plan](docs/plan.md), [research](docs/research.md).
 
 ## Credits
 

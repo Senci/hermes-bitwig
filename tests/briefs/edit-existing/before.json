@@ -1,0 +1,61 @@
+{
+  "format": 1,
+  "title": "brief-edit-existing",
+  "tempo": 120,
+  "timeSignature": "4/4",
+  "tracks": [
+    {"name": "Kick", "device": "v8 Kick"},
+    {"name": "Bass", "volumeDb": -8, "device": "Polymer"},
+    {"name": "Chords", "volumeDb": -12, "pan": -0.2, "device": "Polysynth"}
+  ],
+  "clips": [
+    {
+      "id": "kick-groove", "track": "Kick", "name": "Kick Groove", "lengthBeats": 4, "stepsPerBeat": 4,
+      "notes": [
+        {"beat": 0, "pitch": 36, "velocity": 112, "duration": 0.25},
+        {"beat": 1, "pitch": 36, "velocity": 112, "duration": 0.25},
+        {"beat": 2, "pitch": 36, "velocity": 112, "duration": 0.25},
+        {"beat": 3, "pitch": 36, "velocity": 112, "duration": 0.25}
+      ]
+    },
+    {
+      "id": "bass-groove", "track": "Bass", "name": "Bass Groove", "lengthBeats": 8, "stepsPerBeat": 4,
+      "notes": [
+        {"beat": 0, "pitch": 43, "velocity": 100, "duration": 1},
+        {"beat": 1.5, "pitch": 43, "velocity": 84, "duration": 0.5},
+        {"beat": 3, "pitch": 41, "velocity": 92, "duration": 1},
+        {"beat": 4, "pitch": 39, "velocity": 100, "duration": 1},
+        {"beat": 5.5, "pitch": 39, "velocity": 84, "duration": 0.5},
+        {"beat": 7, "pitch": 41, "velocity": 92, "duration": 1}
+      ]
+    },
+    {
+      "id": "chords-groove", "track": "Chords", "name": "Chords Groove", "lengthBeats": 8, "stepsPerBeat": 16,
+      "notes": [
+        {"beat": 0, "pitch": 55, "velocity": 84, "duration": 0.5},
+        {"beat": 0, "pitch": 58, "velocity": 84, "duration": 0.5},
+        {"beat": 0, "pitch": 62, "velocity": 84, "duration": 0.5},
+        {"beat": 2.5625, "pitch": 55, "velocity": 76, "duration": 0.5},
+        {"beat": 2.5625, "pitch": 58, "velocity": 76, "duration": 0.5},
+        {"beat": 2.5625, "pitch": 62, "velocity": 76, "duration": 0.5},
+        {"beat": 4, "pitch": 55, "velocity": 84, "duration": 0.5},
+        {"beat": 4, "pitch": 58, "velocity": 84, "duration": 0.5},
+        {"beat": 4, "pitch": 63, "velocity": 84, "duration": 0.5},
+        {"beat": 6.5625, "pitch": 55, "velocity": 76, "duration": 0.5},
+        {"beat": 6.5625, "pitch": 58, "velocity": 76, "duration": 0.5},
+        {"beat": 6.5625, "pitch": 63, "velocity": 76, "duration": 0.5}
+      ]
+    }
+  ],
+  "scenes": [
+    {"name": "Groove", "clips": ["kick-groove", "bass-groove", "chords-groove"]}
+  ],
+  "arrangement": [
+    {"clip": "kick-groove", "startBeats": 0, "lengthBeats": 32},
+    {"clip": "bass-groove", "startBeats": 0, "lengthBeats": 32}
+  ],
+  "markers": [
+    {"name": "Start", "positionBeats": 0},
+    {"name": "Lead in", "positionBeats": 16}
+  ]
+}

@@ -88,8 +88,8 @@ The manifest work in M1 and the script, tests and song format in M2 can start in
 | 1 | Does the bridge work on 6.1.10 under Flatpak? | `npx agent-bridge-for-bitwig@2.2.0 smoke --write` passes | Diagnose, report upstream, then option B |
 | 2 | Are musical edits exact? | Write 4 bars with off-grid notes, change one note, read back; count the undo steps | Restrict to what is exact; document the undo behaviour |
 | 3 | Can it add a sound? | Insert a stock instrument by name, set one remote control, read back | Instruments become a manual step |
-| 4 | Does a generated DAWproject open? | Tracks, tempo, clips and markers match; the bridge can add an instrument to an imported track | Try dawproject-py; if that fails, v0.1 is live only |
-| 5 | Is Arranger recording exact? | Record two clips, export a DAWproject, compare clip positions and notes | Drop the feature; use the file route |
+| 4 | Does a generated DAWproject open? | Tracks, tempo, clips, scenes, markers and a 3/4 time signature match; the bridge can add an instrument to an imported track. Also try a file that names a Bitwig instrument by id | Try dawproject-py; if that fails, v0.1 is live only |
+| 5 | Is Arranger recording exact? | Record two scenes on the same tracks in two calls, export a DAWproject, compare clip positions and notes; check that the second recording leaves the first intact | Drop the feature; use the file route |
 | 6 | What is exposed? | `ss -lun` shows the bound address | Update the disclosure; reconsider option C |
 
 The owner does this by hand:
@@ -115,7 +115,7 @@ Outcome: a user can install the plugin and reach Bitwig by following the README.
 
 | Lane | Owns | Effort |
 |---|---|---|
-| Package and CI | `plugin/plugin.json`, `plugin/mcp.json`, `.github/`, `README.md` | medium |
+| Package and CI | `plugin/plugin.json`, `plugin/mcp.json`, `plugin/README.md`, `plugin/LICENSE`, `.github/`, `requirements-dev.txt`, `README.md` | medium |
 | Setup guide | `plugin/skills/bitwig/references/setup.md`, `limits.md` | medium |
 | Upstream proposals: provenance, 6.1.10 result | `docs/upstream.md` (drafts only) | Sonnet, medium |
 

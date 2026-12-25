@@ -1,0 +1,18 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "bitwig",
+  "version": "0.1.0",
+  "description": "Write and edit songs in Bitwig Studio: live control through the pinned third-party MCP server agent-bridge-for-bitwig 2.2.0, new songs as DAWproject files, and a workflow skill. Needs Bitwig Studio 6.1, Node.js 20+ and a one-time setup in Bitwig.",
+  "author": {
+    "name": "Senad Licina"
+  },
+  "repository": "https://github.com/Senci/hermes-bitwig",
+  "license": "MIT",
+  "keywords": [
+    "bitwig",
+    "dawproject",
+    "mcp",
+    "music",
+    "local"
+  ]
+}
