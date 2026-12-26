@@ -2,7 +2,7 @@
 
 A plugin for [Hermes Agent](https://github.com/NousResearch/hermes-agent) that lets the agent write and edit songs in Bitwig Studio.
 
-**Status: pre-release.** Live control and generated files work in our tests with Bitwig Studio 6.1.10 on Linux ([results](docs/verification.md)). Work on throwaway projects or saved copies.
+**Status: early release (0.1.0).** Live control and generated files work in our tests with Bitwig Studio 6.1.10 on Linux ([results](docs/verification.md)). Work on throwaway projects or saved copies.
 
 ## What it does
 
