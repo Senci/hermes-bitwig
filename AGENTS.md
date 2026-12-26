@@ -1,6 +1,6 @@
 # Working on hermes-bitwig
 
-Read first: [goal](docs/goal.md) (what must be true), [plan](docs/plan.md) (how; wins over research), [research](docs/research.md) (evidence and unknowns).
+Read first: [goal](docs/goal.md) (what must be true), [plan](docs/plan.md) (how; wins over research), [research](docs/research.md) (evidence and unknowns). Before working in Bitwig, also read the [owner's preferences](docs/preferences.md).
 
 ## Boundaries
 
