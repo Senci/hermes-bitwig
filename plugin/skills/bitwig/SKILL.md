@@ -11,7 +11,7 @@ There are two routes into Bitwig:
 - **Live**: the `bitwig_*` tools change the open project through a bridge. They reach tracks, devices, levels, markers and launcher clips. They cannot read or edit clips in the Arranger.
 - **File**: `dawproject.py` turns a song description into a new `.dawproject` file, which the user opens.
 
-This plugin has not been tested on a running Bitwig yet. Trust what you read back, not what these pages expect.
+This plugin has only been tested with Bitwig 6.1.10 on Linux (Flatpak). Trust what you read back, not what these pages expect.
 
 Hermes registers the tools as `mcp__<server>__bitwig_status` and so on. If they are not in your tool list, search for "bitwig" with `tool_search` and run them with `tool_call`. This skill uses the short names.
 
@@ -78,17 +78,27 @@ Keep it short: the project or file; what was created or changed, with the values
 
 ## Music
 
-For what the user leaves open:
+For what the user leaves open. A genre page wins where it differs:
 
 - Fix key and scale first, write down the allowed pitch numbers and check every note against them.
 - Give each part its own register: bass about 28 to 48, chords 48 to 72, lead 60 to 84. Close chords below 48 turn to mud.
 - Move from chord to chord by the smallest steps instead of shifting one shape.
-- Leave rests. When one part is busy, the others hold or stop. Let bass and kick agree on the main beats.
+- Leave rests. When one part is busy, the others hold or stop. Decide whether bass and kick hit together or take turns, and keep to it.
 - Vary velocity by role: accents 100 to 115, normal hits 75 to 95, ghost notes 35 to 60. One value for all notes sounds mechanical; so does random.
 - End a note before the next one of the same pitch, and before the clip ends.
 - Think in phrases of 4 or 8 bars and change something at each one: a fill, a dropped part, a new ending.
 - Sections should differ in at least two of density, register, instruments and harmony. One loop repeated is not a song.
 - Start levels between -12 and -6 dB so the sum has headroom.
+
+## Genres
+
+When the user names a genre, or the open song clearly belongs to one, read its page before you choose tempo, patterns, sounds or form. Read in this order; the earlier page wins:
+
+1. Subgenre: [forest-psytrance.md](references/genres/forest-psytrance.md)
+2. Its parent, named at the top of the subgenre page: [psytrance.md](references/genres/psytrance.md)
+3. The technique page for the job, such as [sidechain-ducking.md](references/sidechain-ducking.md)
+
+For a genre without a page, use the list above and the technique pages, and say that the genre choices are yours. Do not borrow values from another genre's page.
 
 ## References
 
@@ -96,5 +106,7 @@ For what the user leaves open:
 |---|---|
 | [song-format.md](references/song-format.md) | before writing `song.json` or reading a `compare` result |
 | [live.md](references/live.md) | before the first live change |
+| [sidechain-ducking.md](references/sidechain-ducking.md) | when kick and bass clash, or the user asks for sidechain, ducking or pumping |
+| [genres/](references/genres/) | when the song has one of these genres; order above |
 | [setup.md](references/setup.md) | when tools are missing or Bitwig does not answer |
 | [limits.md](references/limits.md) | when a request goes beyond notes, clips, devices and levels, or a result surprises you |

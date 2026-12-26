@@ -18,7 +18,8 @@ agent -- skill "bitwig" + dawproject.py (Python, standard library only)
 |---|---|
 | `plugin/plugin.json`, `plugin/mcp.json` | Manifest; starts `bunx --bun agent-bridge-for-bitwig@2.2.0`, pinned like the official [blender plugin](https://github.com/NousResearch/hermes-official-plugins/tree/80025332933bf84fb3c7b68f369d9fe59a771e98/blender) starts its pinned server |
 | `plugin/skills/bitwig/SKILL.md` | Workflow: brief, song description, write, read back, compare, report |
-| `plugin/skills/bitwig/references/` | `setup.md`, `live.md`, `song-format.md`, `limits.md` |
+| `plugin/skills/bitwig/references/` | `setup.md`, `live.md`, `song-format.md`, `limits.md`; one genre-neutral page per technique, such as `sidechain-ducking.md` |
+| `plugin/skills/bitwig/references/genres/` | One page per genre with its values only. A subgenre page names its parent at the top and lists only what differs or is added |
 | `plugin/skills/bitwig/scripts/dawproject.py` | `write`, `inspect`, `compare` |
 | `tests/`, `docs/` | Tests, fixtures, evidence |
 

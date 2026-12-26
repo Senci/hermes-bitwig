@@ -35,6 +35,17 @@ New Hermes 1.1.1 sessions with only this plugin added, `claude-opus-5-6` at medi
 
 The agent warned about the overrun in both cases. The projects were opened and exported by the tester, with the master track muted.
 
+### Sidechain ducking
+
+The FX Grid patch from [sidechain-ducking.md](../plugin/skills/bitwig/references/sidechain-ducking.md#b-fx-grid-patch), same Bitwig and bridge, 2026-12-26.
+
+| Check | Result |
+|---|---|
+| Measured: kick panned hard left and a synth group hard right in one recording, patch off, off again, on; Gain 0 dB, Rise 0.1 ms, Fall 20 ms, set with `bitwig_set_device_parameters` | -7.6, -16.2, -12.6, -4.8 dB in the first four 25 ms steps from the kick's start; back to normal at 100 ms. Mix was left at its default of 100 % and not read back. Approximate: this was a real-time recording, and later ones on the same machine had dropouts |
+| Calculated from a recorded kick (75 ms, peak 0.89), not heard: Gain 0 and +6 dB, Fall 8, 12 and 20 ms | See the table on that page |
+
+The Audio Sidechain and Note Sidechain modulators were not measured.
+
 ## Without Bitwig
 
 | Check | Result |
