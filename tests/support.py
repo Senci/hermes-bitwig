@@ -15,6 +15,7 @@ SKILL = ROOT / "plugin/skills/bitwig"
 SCRIPT = SKILL / "scripts/dawproject.py"
 SCHEMA = ROOT / "tests/schema"
 EXPORT = ROOT / "tests/fixtures/bitwig-export"
+RECORDED = ROOT / "tests/fixtures/bitwig-6-export"
 SONG = json.loads((ROOT / "tests/fixtures/song.json").read_text("utf-8"))
 MISSING = object()
 

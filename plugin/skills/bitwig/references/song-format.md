@@ -69,6 +69,7 @@ Unknown fields are errors. Fields without a default are required.
 Further rules:
 
 - Two notes of one clip may not share `beat`, `pitch` and `channel`.
+- A note ends before or exactly when the next note of the same `pitch` and `channel` in its clip starts. Bitwig would shorten it to that point.
 - A note starts within 0.000001 beats of the grid, so write triplets with six decimals. It ends by the clip's `lengthBeats`.
 - A clip plays from beat 0 to the end of its loop and then repeats the loop. With the loop off it plays once.
 - Arrangement entries on the same track may not overlap.
@@ -95,8 +96,11 @@ Exit codes: 0 success or no difference, 1 differences found, 2 bad input or refu
 ## What `compare` treats as equal
 
 - Title, track order, ids, colors, devices, the clip `stepsPerBeat`, and the position of a loop that is off (DAWproject cannot store it).
+- `lengthBeats` of a launcher clip whose loop is on. Bitwig exports 4 beats for all of them, so the end of the loop is compared instead.
 - Beats within 0.002, tempo within 0.01, velocity within 1, volume within 0.1 dB, pan within 0.01.
 - In the arrangement, only what sounds: notes per track at their absolute position, cut at the end of their entry. Clip borders, clip names and loops may differ, because Bitwig merges neighbouring regions when it records.
 - Notes that start outside a launcher clip's playable range.
 
-Tracks and scenes that hold no clips and are not in the song, a different title, the master track, and content the script does not understand (audio, automation, note expressions, plug-ins) are printed as remarks. They are not differences and do not change the exit code, so read them.
+Notes in the arrangement after the end of the song's last entry are differences, in one line per track: Bitwig can record a little past the end.
+
+Remarks are not differences and do not change the exit code, but read them. They name tracks and scenes that hold no clips and are not in the song, a different or missing title, the master track, devices, and content the script does not understand (audio, automation, note expressions, release velocities), with one line per track and kind. The gain of 0 dB and the release velocity of 100 that Bitwig writes for every note are not mentioned.

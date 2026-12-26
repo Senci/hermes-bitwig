@@ -1,0 +1,247 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<!-- Trimmed by hand from an export of a throwaway project, with the recording overrun moved to these clips:
+     it ran past beat 32, where the song ends. -->
+<Project version="1.0">
+    <Application name="Bitwig Studio" version="6.1.10"/>
+    <Transport>
+        <Tempo max="666.000000" min="20.000000" unit="bpm" value="96.000000" id="id0" name="Tempo"/>
+        <TimeSignature denominator="4" numerator="4" id="id1" name="Time Signature"/>
+    </Transport>
+    <Structure>
+        <Track contentType="notes" loaded="true" id="id2" name="Inst 1" color="#ff5706" comment="">
+            <Channel audioChannels="2" destination="id46" role="regular" solo="false" id="id3">
+                <Mute value="false" id="id6" name="Mute"/>
+                <Pan max="1.000000" min="0.000000" unit="normalized" value="0.500000" id="id5" name="Pan"/>
+                <Sends>
+                    <Send destination="id41" type="post" id="id50">
+                        <Enable value="false" id="id52"/>
+                        <Volume max="1.000000" min="0.000000" unit="linear" value="0.000000" id="id51" name="Send"/>
+                    </Send>
+                </Sends>
+                <Volume max="2.000000" min="0.000000" unit="linear" value="0.316228" id="id4" name="Volume"/>
+            </Channel>
+        </Track>
+        <Track contentType="notes" loaded="true" id="id12" name="Kick" color="#c69f70" comment="">
+            <Channel audioChannels="2" destination="id46" role="regular" solo="false" id="id13">
+                <Devices>
+                    <BuiltinDevice deviceID="10fba33b-8e65-4eea-a5cf-312986178240" deviceName="v8 Kick" deviceRole="instrument" loaded="true" id="id17" name="v8 Kick">
+                        <Parameters/>
+                        <Enabled value="true" id="id18" name="On/Off"/>
+                    </BuiltinDevice>
+                </Devices>
+                <Mute value="false" id="id16" name="Mute"/>
+                <Pan max="1.000000" min="0.000000" unit="normalized" value="0.500000" id="id15" name="Pan"/>
+                <Sends>
+                    <Send destination="id41" type="post" id="id56">
+                        <Enable value="false" id="id58"/>
+                        <Volume max="1.000000" min="0.000000" unit="linear" value="0.000000" id="id57" name="Send"/>
+                    </Send>
+                </Sends>
+                <Volume max="2.000000" min="0.000000" unit="linear" value="1.000000" id="id14" name="Volume"/>
+            </Channel>
+        </Track>
+        <Track contentType="notes" loaded="true" id="id26" name="Bass" color="#848ae0" comment="">
+            <Channel audioChannels="2" destination="id46" role="regular" solo="false" id="id27">
+                <Devices>
+                    <BuiltinDevice deviceID="8f58138b-03aa-4e9d-83bd-a038c99a4ed5" deviceName="Polymer" deviceRole="instrument" loaded="true" id="id31" name="Polymer">
+                        <Parameters/>
+                        <Enabled value="true" id="id32" name="On/Off"/>
+                    </BuiltinDevice>
+                </Devices>
+                <Mute value="false" id="id30" name="Mute"/>
+                <Pan max="1.000000" min="0.000000" unit="normalized" value="0.500000" id="id29" name="Pan"/>
+                <Sends>
+                    <Send destination="id41" type="post" id="id62">
+                        <Enable value="false" id="id64"/>
+                        <Volume max="1.000000" min="0.000000" unit="linear" value="0.000000" id="id63" name="Send"/>
+                    </Send>
+                </Sends>
+                <Volume max="2.000000" min="0.000000" unit="linear" value="0.501187" id="id28" name="Volume"/>
+            </Channel>
+        </Track>
+        <Track contentType="audio" loaded="true" id="id40" name="FX 1" comment="">
+            <Channel audioChannels="2" destination="id46" role="effect" solo="false" id="id41">
+                <Mute value="false" id="id44" name="Mute"/>
+                <Pan max="1.000000" min="0.000000" unit="normalized" value="0.500000" id="id43" name="Pan"/>
+                <Sends>
+                    <Send destination="id41" type="post" id="id68">
+                        <Enable value="false" id="id70"/>
+                        <Volume max="1.000000" min="0.000000" unit="linear" value="0.000000" id="id69" name="Send"/>
+                    </Send>
+                </Sends>
+                <Volume max="2.000000" min="0.000000" unit="linear" value="1.000000" id="id42" name="Volume"/>
+            </Channel>
+        </Track>
+        <Track contentType="audio notes" loaded="true" id="id45" name="Master" comment="">
+            <Channel audioChannels="2" role="master" solo="false" id="id46">
+                <Mute value="true" id="id49" name="Mute"/>
+                <Pan max="1.000000" min="0.000000" unit="normalized" value="0.500000" id="id48" name="Pan"/>
+                <Volume max="2.000000" min="0.000000" unit="linear" value="1.000000" id="id47" name="Volume"/>
+            </Channel>
+        </Track>
+    </Structure>
+    <Arrangement id="id71">
+        <Lanes timeUnit="beats" id="id72">
+            <Lanes track="id2" id="id73">
+                <Clips id="id74"/>
+            </Lanes>
+            <Lanes track="id12" id="id77">
+                <Clips id="id78">
+                    <Clip time="0.0" duration="33.62282466888428" playStart="0.0" loopStart="0.0" loopEnd="4.0" enable="true" name="Kick Verse">
+                        <Notes id="id79">
+                            <Note time="0.000000" duration="0.250000" channel="0" key="36" vel="0.866142" rel="0.787402">
+                                <Points unit="linear" id="id80">
+                                    <Target expression="gain"/>
+                                    <RealPoint value="1.000000" interpolation="linear" time="0.000000"/>
+                                </Points>
+                            </Note>
+                            <Note time="2.500000" duration="0.250000" channel="0" key="36" vel="0.755906" rel="0.787402">
+                                <Points unit="linear" id="id81">
+                                    <Target expression="gain"/>
+                                    <RealPoint value="1.000000" interpolation="linear" time="0.000000"/>
+                                </Points>
+                            </Note>
+                        </Notes>
+                    </Clip>
+                </Clips>
+            </Lanes>
+            <Lanes track="id26" id="id98">
+                <Clips id="id99">
+                    <Clip time="0.0" duration="33.62282466888428" playStart="0.0" loopStart="0.0" loopEnd="8.0" enable="true" name="Bass Verse">
+                        <Notes id="id100">
+                            <Note time="0.000000" duration="1.500000" channel="0" key="45" vel="0.787402" rel="0.787402">
+                                <Points unit="linear" id="id101">
+                                    <Target expression="gain"/>
+                                    <RealPoint value="1.000000" interpolation="linear" time="0.000000"/>
+                                </Points>
+                            </Note>
+                            <Note time="1.500000" duration="0.500000" channel="0" key="45" vel="0.629921" rel="0.787402">
+                                <Points unit="linear" id="id102">
+                                    <Target expression="gain"/>
+                                    <RealPoint value="1.000000" interpolation="linear" time="0.000000"/>
+                                </Points>
+                            </Note>
+                            <Note time="3.000000" duration="1.000000" channel="0" key="43" vel="0.692913" rel="0.787402">
+                                <Points unit="linear" id="id103">
+                                    <Target expression="gain"/>
+                                    <RealPoint value="1.000000" interpolation="linear" time="0.000000"/>
+                                </Points>
+                            </Note>
+                            <Note time="7.000000" duration="1.000000" channel="0" key="43" vel="0.692913" rel="0.787402">
+                                <Points unit="linear" id="id104">
+                                    <Target expression="gain"/>
+                                    <RealPoint value="1.000000" interpolation="linear" time="0.000000"/>
+                                </Points>
+                            </Note>
+                            <Note time="4.000000" duration="1.500000" channel="0" key="41" vel="0.787402" rel="0.787402">
+                                <Points unit="linear" id="id105">
+                                    <Target expression="gain"/>
+                                    <RealPoint value="1.000000" interpolation="linear" time="0.000000"/>
+                                </Points>
+                            </Note>
+                            <Note time="5.500000" duration="0.500000" channel="0" key="41" vel="0.629921" rel="0.787402">
+                                <Points unit="linear" id="id106">
+                                    <Target expression="gain"/>
+                                    <RealPoint value="1.000000" interpolation="linear" time="0.000000"/>
+                                </Points>
+                            </Note>
+                        </Notes>
+                    </Clip>
+                </Clips>
+            </Lanes>
+            <Lanes track="id40" id="id131">
+                <Clips id="id132"/>
+            </Lanes>
+            <Lanes track="id45" id="id133">
+                <Clips id="id134"/>
+            </Lanes>
+        </Lanes>
+    </Arrangement>
+    <Scenes>
+        <Scene id="id135" name="Verse" comment="">
+            <Lanes id="id136">
+                <ClipSlot hasStop="true" track="id2" id="id137"/>
+                <ClipSlot hasStop="true" track="id12" id="id139">
+                    <Clip time="0.0" duration="4.0" playStart="0.0" loopStart="0.0" loopEnd="4.0" enable="true" name="Kick Verse">
+                        <Notes id="id140">
+                            <Note time="0.000000" duration="0.250000" channel="0" key="36" vel="0.866142" rel="0.787402">
+                                <Points unit="linear" id="id141">
+                                    <Target expression="gain"/>
+                                    <RealPoint value="1.000000" interpolation="linear" time="0.000000"/>
+                                </Points>
+                            </Note>
+                            <Note time="2.500000" duration="0.250000" channel="0" key="36" vel="0.755906" rel="0.787402">
+                                <Points unit="linear" id="id142">
+                                    <Target expression="gain"/>
+                                    <RealPoint value="1.000000" interpolation="linear" time="0.000000"/>
+                                </Points>
+                            </Note>
+                        </Notes>
+                    </Clip>
+                </ClipSlot>
+                <ClipSlot hasStop="true" track="id26" id="id144">
+                    <Clip time="0.0" duration="4.0" playStart="0.0" loopStart="0.0" loopEnd="8.0" enable="true" name="Bass Verse">
+                        <Notes id="id145">
+                            <Note time="0.000000" duration="1.500000" channel="0" key="45" vel="0.787402" rel="0.787402">
+                                <Points unit="linear" id="id146">
+                                    <Target expression="gain"/>
+                                    <RealPoint value="1.000000" interpolation="linear" time="0.000000"/>
+                                </Points>
+                            </Note>
+                            <Note time="1.500000" duration="0.500000" channel="0" key="45" vel="0.629921" rel="0.787402">
+                                <Points unit="linear" id="id147">
+                                    <Target expression="gain"/>
+                                    <RealPoint value="1.000000" interpolation="linear" time="0.000000"/>
+                                </Points>
+                            </Note>
+                            <Note time="3.000000" duration="1.000000" channel="0" key="43" vel="0.692913" rel="0.787402">
+                                <Points unit="linear" id="id148">
+                                    <Target expression="gain"/>
+                                    <RealPoint value="1.000000" interpolation="linear" time="0.000000"/>
+                                </Points>
+                            </Note>
+                            <Note time="7.000000" duration="1.000000" channel="0" key="43" vel="0.692913" rel="0.787402">
+                                <Points unit="linear" id="id149">
+                                    <Target expression="gain"/>
+                                    <RealPoint value="1.000000" interpolation="linear" time="0.000000"/>
+                                </Points>
+                            </Note>
+                            <Note time="4.000000" duration="1.500000" channel="0" key="41" vel="0.787402" rel="0.787402">
+                                <Points unit="linear" id="id150">
+                                    <Target expression="gain"/>
+                                    <RealPoint value="1.000000" interpolation="linear" time="0.000000"/>
+                                </Points>
+                            </Note>
+                            <Note time="5.500000" duration="0.500000" channel="0" key="41" vel="0.629921" rel="0.787402">
+                                <Points unit="linear" id="id151">
+                                    <Target expression="gain"/>
+                                    <RealPoint value="1.000000" interpolation="linear" time="0.000000"/>
+                                </Points>
+                            </Note>
+                        </Notes>
+                    </Clip>
+                </ClipSlot>
+                <ClipSlot hasStop="true" track="id40" id="id153"/>
+                <ClipSlot hasStop="true" track="id45" id="id154"/>
+            </Lanes>
+        </Scene>
+        <Scene id="id201" name="Scene 3" comment="">
+            <Lanes id="id202">
+                <ClipSlot hasStop="true" track="id2" id="id203"/>
+                <ClipSlot hasStop="true" track="id12" id="id205"/>
+                <ClipSlot hasStop="true" track="id26" id="id207"/>
+                <ClipSlot hasStop="true" track="id40" id="id209"/>
+                <ClipSlot hasStop="true" track="id45" id="id210"/>
+            </Lanes>
+        </Scene>
+        <Scene id="id211" name="Scene 4" comment="">
+            <Lanes id="id212">
+                <ClipSlot hasStop="true" track="id2" id="id213"/>
+                <ClipSlot hasStop="true" track="id12" id="id215"/>
+                <ClipSlot hasStop="true" track="id26" id="id217"/>
+                <ClipSlot hasStop="true" track="id40" id="id219"/>
+                <ClipSlot hasStop="true" track="id45" id="id220"/>
+            </Lanes>
+        </Scene>
+    </Scenes>
+</Project>

@@ -1,6 +1,6 @@
 # Live tools: call sequences
 
-Arguments follow the source of agent-bridge-for-bitwig 2.2.0; unknown fields are refused. "Reported" means measured by the bridge's author on Bitwig 6.1.7. This project has not yet tested any of it on a running Bitwig.
+Arguments follow the source of agent-bridge-for-bitwig 2.2.0; unknown fields are refused. "Reported" means measured by the bridge's author on Bitwig 6.1.7, "measured" by this project on 6.1.10 (Linux, Flatpak).
 
 `TRACK_ID` stands for the `id` from `bitwig_tracks` or `bitwig_create_track`. It survives renaming and moving; names may repeat.
 
@@ -47,6 +47,7 @@ Arguments follow the source of agent-bridge-for-bitwig 2.2.0; unknown fields are
    - Every note must start on the grid and end by `lengthBeats`. Use `stepsPerBeat` 4 for sixteenths, 12 for sixteenths and triplets, 96 or more for shifted timing.
    - More than 750 notes: write the first 750, add the rest with `bitwig_edit_clip` `setNotes`.
    - A filled slot is refused without `"replace": true`, which deletes the old clip first. Use it to repair a clip of your own that failed half-way.
+   - On a busy computer a write can stop with "Bitwig shows no note at pitch ... to set gain on" although the notes arrived (measured: 2 of 14 writes under heavy load). Repeat the same call with `"replace": true`.
    - The reply compares the whole clip: `notesVerified` must equal your note count. No extra `bitwig_read_clip` is needed.
 7. Sounds and levels: next two sections.
 8. Markers, if wanted: `bitwig_cue_markers`. A marker already at that position is renamed, so list them first with `{"action": "list"}` in an existing song.
@@ -73,7 +74,7 @@ An instrument track without an instrument is silent. If you did not just create 
 - Drums: an empty Drum Machine makes no sound, and the tools cannot fill its pads. Insert one of its presets (search with `"location": "Drum Machine"`), or use one track per drum with a single drum instrument such as `v9 Kick`. The tools cannot show which pitch plays which drum. 36 kick, 38 snare, 42 closed hat is the General MIDI habit; whether a preset follows it is for the user to hear.
 - What the browser offers depends on the installed sound packages and the track type. Search instead of assuming a name.
 - An effect goes after the instrument: insert it with the same call. To place it before a device, add `beforeDeviceIndex` and `beforeDeviceName` from `bitwig_devices`.
-- To shape a sound, read `bitwig_device_parameters` (device index and name from `bitwig_devices`), then set remote controls by the page and control index it shows, with values from 0 to 1, through `bitwig_set_device_parameters`:
+- To shape a sound, read `bitwig_device_parameters` (device index and name from `bitwig_devices`), then set remote controls by the page and control index it shows, with values from 0 to 1, through `bitwig_set_device_parameters`. The reply shows the real value in `display`; for an exact one such as 500 Hz, halve the interval until it matches. Several parameters fit in one call:
 
   ```json
   {"trackId": "TRACK_ID", "deviceIndex": 0, "deviceName": "Polymer",
@@ -114,7 +115,7 @@ This shows that there is a signal, not that it sounds right.
    {"trackId": "TRACK_ID", "slotIndex": 2, "stepsPerBeat": 480}
    ```
 
-   Use the finest grid that fits, for reading and editing: 960 for clips up to 17 beats, 480 up to 34, 96 up to 170, 24 beyond. On a coarse grid a shifted note is shown on the step before it and loses its timing if you write it again.
+   If you wrote the clip yourself, use its own `stepsPerBeat`: fine grids are slow (measured: 16 beats at 960 took 12 seconds to read and 24 to edit). Otherwise use the finest grid that fits, for reading and editing: 960 for clips up to 17 beats, 480 up to 34, 96 up to 170, 24 beyond. On a coarse grid a shifted note is shown on the step before it and loses its timing if you write it again.
 3. Change only what was asked, with `bitwig_edit_clip` on the same grid:
 
    ```json
@@ -136,7 +137,7 @@ This plays the clips at 666 BPM while Bitwig records, then restores tempo, loop,
 
 Limits: scenes 0 to 7; whole-beat lengths up to 512 per region; 1024 beats and 64 regions per call; one slot per track in each call.
 
-1. The target range and the bar after it must be empty on every track you record, or the user agrees to record over them: recording runs half a beat past the end. You cannot see what is there. A track you just created is empty, and so is a project the user calls empty; otherwise ask.
+1. The target range and the bar after it must be empty on every track you record, or the user agrees to record over them: recording runs past the end (measured: 1.6 to 2.5 beats). You cannot see what is there. A track you just created is empty, and so is a project the user calls empty; otherwise ask.
 2. `bitwig_status`: `audioEngineActive` must be true. If not, ask the user to switch the audio engine on.
 3. `bitwig_transport` `{}`: note `defaultLaunchQuantization` and set it to one bar with `{"defaultLaunchQuantization": "1"}`. Clips stop by this setting, so another value can cut them short or let them run on.
 4. `bitwig_launch` `{"action": "returnToArrangement"}`, so that no other launcher clip plays into the recording.
@@ -149,9 +150,9 @@ Limits: scenes 0 to 7; whole-beat lengths up to 512 per region; 1024 beats and 6
    ]}
    ```
 
-   The chorus is the next call, with `"slotIndex": 1, "startBeats": 32`. Keep this order, because each recording can touch the start of the section after it. If you repeat a section, record the one that directly follows it again too. A call that spans other sections may record silence over them. Neighbouring regions of a track are merged, so a clip that should start again off its loop needs its own call.
+   The chorus is the next call, with `"slotIndex": 1, "startBeats": 32`. Keep this order, because each recording runs into the start of the section after it, and the next one cuts that off cleanly (measured). If you repeat a section, record the one that directly follows it again too. A call that spans other sections may record silence over them. Neighbouring regions of a track are merged, so a clip that should start again off its loop needs its own call.
 6. Set `defaultLaunchQuantization` back to the value you noted.
-7. Check. `recorded: true` only says that the recording ran. Ask the user to export with File > Export DAWproject. For a new song run `compare` with `song.json`; after an edit run `inspect` and check the recorded range. Without an export, report the arrangement as recorded but unchecked.
+7. Check. `recorded: true` only says that the recording ran. Ask the user to export with File > Export DAWproject. For a new song run `compare` with `song.json`; after an edit run `inspect` and check the recorded range. Without an export, report the arrangement as recorded but unchecked. After the last section a tail with extra notes remains; `compare` reports it as a recording overrun. Tell the user to shorten the last clips to the end of the song.
 
 If a recording fails or is wrong, ask the user to delete the recorded clips in the Arranger before you repeat it.
 
@@ -159,7 +160,7 @@ To change a clip that exists only in the Arranger, the user can copy it into a l
 
 ## Undo, delete, save
 
-- `bitwig_invoke_action` `{"command": "undo"}` undoes one step of Bitwig's history. How many steps one tool call makes is unknown, and the API cannot group them. The history also holds the user's own work.
+- `bitwig_invoke_action` `{"command": "undo"}` undoes one step of Bitwig's history. One changed note was one step (measured); other calls may make more, and the API cannot group them. The history also holds the user's own work.
 - So repair with a precise edit from the notes you saved. Use undo only right after your own change: one step, then read the clip or track. Stop when it matches the saved state, or after three steps, and tell the user. The reply does not show changes to notes or levels.
 - `bitwig_delete` takes one exact target, after the user agreed:
 

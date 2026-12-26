@@ -207,6 +207,26 @@ def test_invalid_song_is_refused_and_names_the_field(tmp_path, field, changes):
     assert list(tmp_path.iterdir()) == [song]
 
 
+def with_notes(*notes):
+    return edited(MINIMAL, ("clips", [{"id": "a", "track": "Lead", "name": "A", "lengthBeats": 4, "stepsPerBeat": 12,
+                                       "notes": [{"pitch": 60, **note} for note in notes]}]))
+
+
+def test_note_that_the_next_one_would_shorten_is_refused(tmp_path):
+    song = with_notes({"beat": 0.333333, "duration": 1}, {"beat": 2, "duration": 1}, {"beat": 0, "duration": 0.5})
+    result = run("write", save(tmp_path / "song.json", song), tmp_path / "out.dawproject")
+    assert result.returncode == 2
+    [error] = result.stderr.splitlines()
+    assert "clips[0].notes[2].duration" in error and "after notes[0] starts" in error
+
+
+def test_notes_that_touch_or_differ_in_pitch_or_channel_are_valid(tmp_path):
+    third = {"duration": 0.333334}  # ends 0.000001 beats after the next start
+    write(tmp_path, with_notes({"beat": 0, **third}, {"beat": 0.333333, **third}, {"beat": 0.666667, "duration": 0.333333},
+                               {"beat": 1, "duration": 3}, {"beat": 2, "duration": 1, "channel": 1},
+                               {"beat": 2, "duration": 1, "pitch": 61}))
+
+
 @pytest.mark.parametrize("text", ["", "{", "[]", "null"])
 def test_unreadable_song_is_refused(tmp_path, text):
     song = tmp_path / "song.json"

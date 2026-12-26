@@ -1,13 +1,13 @@
 # Plan
 
-Status: proposal, 2026-12-25. Nothing here has run against a live Bitwig yet. "Verified" means we checked it, "reported" means a project or vendor states it.
+Status: M0, M1 and M2 done, 2026-12-26; results in [verification](verification.md). The reasoning below was written before the live tests. "Verified" means we checked it, "reported" means a project or vendor states it.
 
 ## 1. Architecture
 
 v0.1 is a thin [portable plugin](https://github.com/NousResearch/hermes-agent/blob/v1.1.0/apps/docs/content/en/developer-guide/plugins/index.md): one pinned third-party live bridge, one skill, one small script. We write no MCP server and no Bitwig controller code.
 
 ```
-agent -- MCP stdio --> agent-bridge-for-bitwig 2.2.0 (external, Node 20+)
+agent -- MCP stdio --> agent-bridge-for-bitwig 2.2.0 (external, run by Bun)
                          -- UDP 50701, secret --> its controller script --> open project
 agent -- skill "bitwig" + dawproject.py (Python, standard library only)
            song.json -- write --> new .dawproject -- user: File > Open --> Bitwig
@@ -16,7 +16,7 @@ agent -- skill "bitwig" + dawproject.py (Python, standard library only)
 
 | Path | Content |
 |---|---|
-| `plugin/plugin.json`, `plugin/mcp.json` | Manifest; starts `npx -y agent-bridge-for-bitwig@2.2.0`, like the official [blender plugin](https://github.com/NousResearch/hermes-official-plugins/tree/80025332933bf84fb3c7b68f369d9fe59a771e98/blender) starts its pinned server |
+| `plugin/plugin.json`, `plugin/mcp.json` | Manifest; starts `bunx --bun agent-bridge-for-bitwig@2.2.0`, pinned like the official [blender plugin](https://github.com/NousResearch/hermes-official-plugins/tree/80025332933bf84fb3c7b68f369d9fe59a771e98/blender) starts its pinned server |
 | `plugin/skills/bitwig/SKILL.md` | Workflow: brief, song description, write, read back, compare, report |
 | `plugin/skills/bitwig/references/` | `setup.md`, `live.md`, `song-format.md`, `limits.md` |
 | `plugin/skills/bitwig/scripts/dawproject.py` | `write`, `inspect`, `compare` |
@@ -79,13 +79,13 @@ Models: Opus 5.6 unless noted; Sonnet 5.6 for research and summaries.
 
 ### M0: live spike
 
-Outcome: `docs/spike.md` with a result, the exact command and the reply for each question. The code is throwaway.
+Outcome: `docs/verification.md` with a result, the exact command and the reply for each question. The code is throwaway.
 
 The manifest work in M1 and the script, tests and song format in M2 can start in parallel with M0; only their live acceptance checks wait for the owner. M0 can still change sections 2 and 3, and this work then follows.
 
 | # | Question | Check | If it fails |
 |---|---|---|---|
-| 1 | Does the bridge work on 6.1.10 under Flatpak? | `npx agent-bridge-for-bitwig@2.2.0 smoke --write` passes | Diagnose, report upstream, then option B |
+| 1 | Does the bridge work on 6.1.10 under Flatpak? | `bunx --bun agent-bridge-for-bitwig@2.2.0 smoke --write` passes | Diagnose, report upstream, then option B |
 | 2 | Are musical edits exact? | Write 4 bars with off-grid notes, change one note, read back; count the undo steps | Restrict to what is exact; document the undo behaviour |
 | 3 | Can it add a sound? | Insert a stock instrument by name, set one remote control, read back | Instruments become a manual step |
 | 4 | Does a generated DAWproject open? | Tracks, tempo, clips, scenes, markers and a 3/4 time signature match; the bridge can add an instrument to an imported track. Also try a file that names a Bitwig instrument by id | Try dawproject-py; if that fails, v0.1 is live only |
@@ -104,7 +104,7 @@ The owner does this by hand:
 
 | Lane | Owns | Effort |
 |---|---|---|
-| Live questions 1-3, 5, 6 | `docs/spike.md` | high |
+| Live questions 1-3, 5, 6 | `docs/verification.md` | high |
 | File prototype, question 4 | scratch files only; reports to the first lane | medium |
 
 Accept: every question has a recorded pass or fail, and the lead confirms or changes sections 2 and 3.

@@ -18,6 +18,8 @@ TEMPO_TOLERANCE = 0.01
 VELOCITY_TOLERANCE = 1
 VOLUME_TOLERANCE = 0.1
 PAN_TOLERANCE = 0.01
+DEFAULT_RELEASE = 100 / 127  # what Bitwig gives every note
+UNTITLED = "Untitled"  # stands in for the empty title of a file
 EPSILON = 1e-6  # allowed rounding in beats; Bitwig writes note times with six decimals
 MAX_GRID_STEPS = 16384
 MAX_XML_BYTES = 64 * 1024 * 1024
@@ -187,17 +189,24 @@ def _check(song):
         if end * steps > MAX_GRID_STEPS + EPSILON:
             errors.append(f"clips[{i}].stepsPerBeat: {end:.9g} beats (the later of clip end and loop end) "
                           f"x stepsPerBeat is over {MAX_GRID_STEPS}")
-        cells = {}
+        voices = {}
         for n, note in enumerate(clip["notes"]):
+            voices.setdefault((note["pitch"], note["channel"]), []).append((note["beat"], n))
             if not _on_grid(note["beat"], steps):
                 errors.append(f"clips[{i}].notes[{n}].beat: {note['beat']} is not on the grid of {steps} steps per beat")
             end = note["beat"] + note["duration"]
             if end > clip["lengthBeats"] and _differs(end, clip["lengthBeats"], EPSILON):
                 errors.append(f"clips[{i}].notes[{n}].duration: the note ends at beat {end:.9g}, "
                               f"after the clip's lengthBeats of {clip['lengthBeats']:.9g}")
-            first = cells.setdefault((round(note["beat"] * steps), note["pitch"], note["channel"]), n)
-            if first != n:
-                errors.append(f"clips[{i}].notes[{n}].beat: same beat, pitch and channel as notes[{first}]")
+        for (pitch, channel), voice in voices.items():
+            voice.sort()
+            for (beat, n), (following, other) in zip(voice, voice[1:]):
+                end = beat + clip["notes"][n]["duration"]
+                if round(beat * steps) == round(following * steps):
+                    errors.append(f"clips[{i}].notes[{other}].beat: same beat, pitch and channel as notes[{n}]")
+                elif end > following and _differs(end, following, EPSILON):
+                    errors.append(f"clips[{i}].notes[{n}].duration: the note ends at beat {end:.9g}, after notes[{other}] "
+                                  f"starts at beat {following:.9g} with the same pitch {pitch} and channel {channel}")
 
     homes = {}
     for i, scene in enumerate(song["scenes"]):
@@ -303,9 +312,9 @@ def _project_xml(song):
                       playStart="0.0", **bounds, name=clip["name"], color=clip.get("color"))
         content = add(element, "Notes")
         for note in clip["notes"]:
-            velocity = f"{note['velocity'] / 127:.6f}"
             add(content, "Note", identify=False, time=_decimal(note["beat"]), duration=_decimal(note["duration"]),
-                channel=str(note["channel"]), key=str(note["pitch"]), vel=velocity, rel=velocity)
+                channel=str(note["channel"]), key=str(note["pitch"]),
+                vel=f"{note['velocity'] / 127:.6f}", rel=f"{DEFAULT_RELEASE:.6f}")
 
     project = ET.Element("Project", version="1.0")
     add(project, "Application", identify=False, name="hermes-bitwig", version="0.1")
@@ -449,6 +458,18 @@ def _count(number, noun):
     return f"{number} {noun}{'' if number == 1 else 's'}"
 
 
+def _clip_names(names):
+    return f"clip{'' if len(names) == 1 else 's'} {', '.join(map(repr, names))}"
+
+
+def _is_default_gain(element):
+    """Tell if this is the gain expression of 0 dB that Bitwig writes for every note."""
+    points = element.findall("RealPoint")
+    return (_is(element, "unit", "linear") and _is(element.find("Target"), "expression", "gain")
+            and 0 < len(points) == len(element) - 1
+            and all(not _differs(_attribute(point, "value"), 1, EPSILON) for point in points))
+
+
 _NAMED = {"id", "name", "color", "comment"}
 KNOWN_ATTRIBUTES = {
     "Track": _NAMED | {"contentType", "loaded"},
@@ -457,15 +478,18 @@ KNOWN_ATTRIBUTES = {
                       "fadeTimeUnit", "fadeInTime", "fadeOutTime", "reference", "enable"},
     "Note": {"time", "duration", "channel", "key", "vel", "rel"},
 }
-LANE_NAMES = {"Points": "automation or expression lane", "TempoAutomation": "tempo automation",
+LANE_NAMES = {"Points": "automation or expression lanes", "TempoAutomation": "tempo automation",
               "TimeSignatureAutomation": "time signature automation"}
 
 
 class _Reader:
     """Turns project.xml into a song. Everything it leaves out becomes a remark or a problem.
 
-    Reads the clip forms found in sample exports from Bitwig 5. Notes in other forms the format allows
+    Reads the clip forms found in exports from Bitwig 5 and 6.1.10. Notes in other forms the format allows
     (a reference to another clip's content, nested Clips, Warps, notes directly on a lane) are problems.
+
+    Many methods take a place: (track or other location, clip name, position of the clip). The last two are
+    empty for what is not in a clip.
     """
 
     def __init__(self, project):
@@ -473,7 +497,8 @@ class _Reader:
         self.tempo = 120.0
         self.remarks = []
         self.problems = []  # (track name, whether it is about notes, text): differences if the song has the track
-        self.skipped = Counter()
+        self.grouped = {}  # (track or other location, text) -> how often per clip name
+        self.devices = []
         self.ids = {element.get("id"): element for element in project.iter() if element.get("id")}
         self.track_names = {}  # XML id -> name, for all tracks
         self.tracks = {}  # XML id -> track, for tracks that are part of the song
@@ -482,6 +507,9 @@ class _Reader:
         self.markers = []
 
     def read(self, title):
+        if not title.strip():
+            title = UNTITLED
+            self.remarks.append("the file has no title")
         song = {"format": 1, "title": title, **self.transport()}
         for element in self.project.iterfind("Structure/*"):
             if element.tag == "Track":
@@ -495,27 +523,34 @@ class _Reader:
         self.markers.sort(key=lambda m: m["positionBeats"])
         song |= {"tracks": list(self.tracks.values()), "clips": self.clips, "scenes": scenes,
                  "arrangement": self.arrangement, "markers": self.markers}
-        for (where, noun, ending), number in self.skipped.items():
-            self.remarks.append(f"{where}: {_count(number, noun)} {ending}")
+        if self.devices:
+            self.remarks.append(f"devices not read: {', '.join(self.devices)}")
+        for (where, text), clips in self.grouped.items():
+            names = [name for name in clips if name]
+            self.remarks.append(f"{where}: {text} ({clips.total()}{', in ' + _clip_names(names) if names else ''})")
         self.misfits(song)
         return song, self.remarks, self.problems
 
+    def remark(self, place, text, number=1):
+        """Count a remark. All of one track with the same text become one line."""
+        where, clip, _ = place
+        self.grouped.setdefault((where, text), Counter())[clip] += number
+
     def misfits(self, song):
-        """Remark on what breaks the song format, once per clip, arrangement entry or other field."""
+        """Remark on what breaks the song format: one line per track for clips, and one for arrangement entries."""
         clips = {clip["id"]: clip for clip in self.clips}
-        reported = set()
+        found = {}
         for error in _check(song)[1]:
-            match = re.match(r"(clips|arrangement)\[(\d+)\]", error)
-            part, where = match[0] if match else error, ""
-            if part in reported:
-                continue
-            reported.add(part)
-            if match:
+            if match := re.match(r"(clips|arrangement)\[(\d+)\]", error):
                 item = song[match[1]][int(match[2])]
                 clip = clips[item["clip"]] if "clip" in item else item
-                start = f" at beat {item['startBeats']:g}" if "clip" in item else ""
-                where = f"track {clip['track']!r}: clip {clip['name']!r}{start}: "
-            self.remarks.append(f"{where}the content does not fit the song format: {error}")
+                kind = "arrangement" if "clip" in item else "content"
+                found.setdefault((clip["track"], kind), {}).setdefault(clip["name"], error)
+            else:
+                self.remarks.append(f"the content does not fit the song format: {error}")
+        for (track, kind), errors in found.items():
+            self.remarks.append(f"track {track!r}: the {kind} of {_clip_names(errors)} does not fit the song format, "
+                                f"for example: {next(iter(errors.values()))}")
 
     def transport(self):
         tempo = self.project.find("Transport/Tempo")
@@ -586,11 +621,11 @@ class _Reader:
                 f"{'master' if is_master else 'group'} {where} is not part of the song: "
                 f"volume {levels['volumeDb']} dB, pan {levels['pan']}{', muted' if levels['mute'] else ''}"
                 f"{'' if loaded else ', deactivated'}{', holds ' + ', '.join(inside) if inside else ''}")
-        self.unknown(element, where)
+        self.unknown(element, (where, "", ""))
         if channel is not None:
-            self.unknown(channel, where)
+            self.unknown(channel, (where, "", ""))
             for device in channel.iterfind("Devices/*"):
-                self.remarks.append(f"{where}: device {device.get('deviceName') or device.get('name')!r} not read")
+                self.devices.append(f"{device.get('deviceName') or device.get('name')!r} on {name!r}")
             sends = channel.findall("Sends/Send/Volume")
             if any(_is(send, "unit", "decibel") or _attribute(send, "value", 1.0) > 0 for send in sends):
                 self.remarks.append(f"{where}: send levels not read")
@@ -618,10 +653,10 @@ class _Reader:
             return f"track {self.track_names[track_id]!r}"
         return f"scene {scene['name']!r}" if scene else "arrangement"
 
-    def unknown(self, element, where):
-        """Count attributes this reader does not know: Bitwig writes some that the schema lacks."""
-        for name in set(element.keys()) - KNOWN_ATTRIBUTES[element.tag]:
-            self.skipped[where, f"{element.tag} attribute", f"{name!r} not read"] += 1
+    def unknown(self, element, place):
+        """Remark on attributes this reader does not know: Bitwig writes some that the schema lacks."""
+        for name in sorted(set(element.keys()) - KNOWN_ATTRIBUTES[element.tag]):
+            self.remark(place, f"{element.tag} attribute {name!r} not read")
 
     def holds_notes(self, element):
         """Tell if there are notes in the element or in content it refers to. A dead reference counts as notes."""
@@ -638,47 +673,48 @@ class _Reader:
                     pending.append(self.ids[reference])
         return False
 
-    def leave_out(self, element, track_id, text):
+    def leave_out(self, element, track_id, place, text):
         """Report content that is not read: a problem if it holds notes for a track of the song, else a remark."""
         ids = {track_id, *(inner.get("track") for inner in element.iter())}
         names = [track["name"] for key, track in self.tracks.items() if key in ids]
         if names and self.holds_notes(element):
-            self.problems += [(name, True, text) for name in names]
+            where, clip, position = place
+            full = f"{where}: clip {clip!r} {position}: {text}" if clip else f"{where}: {text}"
+            self.problems += [(name, True, full) for name in names]
         else:
-            self.remarks.append(text)
+            self.remark(place, text)
 
-    def skip(self, element, track_id, where):
+    def skip(self, element, track_id, place):
         if self.holds_notes(element):
-            self.leave_out(element, track_id, f"{where}: notes in a {element.tag} element not read")
-            return
-        what = LANE_NAMES.get(element.tag, f"{element.tag} element")
-        if next(element.iter("Audio"), None) is not None:
-            what = "audio clip"
-        self.skipped[where, what, "not read"] += 1
+            self.leave_out(element, track_id, place, f"notes in a {element.tag} element not read")
+        elif next(element.iter("Audio"), None) is not None:
+            self.remark(place, "audio not read")
+        else:
+            self.remark(place, f"{LANE_NAMES.get(element.tag, f'{element.tag} elements')} not read")
 
-    def notes(self, element, track_id, unit, where):
+    def notes(self, element, track_id, unit, place):
         """Return the notes in a clip's content, or None if it holds no note timeline."""
         unit = element.get("timeUnit", unit)
         if element.tag not in ("Lanes", "Notes") or element.get("track", track_id) != track_id:
-            self.skip(element, element.get("track", track_id), where)
+            self.skip(element, element.get("track", track_id), place)
             return None
         if element.tag == "Lanes":
-            parts = [self.notes(child, track_id, unit, where) for child in element]
+            parts = [self.notes(child, track_id, unit, place) for child in element]
             read = [part for part in parts if part is not None]
             return [note for part in read for note in part] if read or not parts else None
         result = []
         for note in element.iterfind("Note"):
-            self.unknown(note, where)
+            self.unknown(note, place)
             for child in note:
                 if self.holds_notes(child):
-                    self.skip(child, track_id, where)
-                else:
-                    self.skipped[where, "note expression", "not read"] += 1
+                    self.skip(child, track_id, place)
+                elif not _is_default_gain(child):
+                    self.remark(place, "note expressions not read")
             velocity = _attribute(note, "vel", 100 / 127)
             if note.get("vel") is None:
-                self.skipped[where, "note", "without a velocity, read as 100"] += 1
-            if _differs(_attribute(note, "rel", velocity), velocity, VELOCITY_TOLERANCE / 127):
-                self.skipped[where, "note", "with a release velocity of its own, not read"] += 1
+                self.remark(place, "notes without a velocity, read as 100")
+            if _differs(_attribute(note, "rel", DEFAULT_RELEASE), DEFAULT_RELEASE, EPSILON):
+                self.remark(place, "release velocities not read")
             result.append({
                 "beat": self.beats(_attribute(note, "time"), unit),
                 "pitch": _attribute(note, "key", convert=int),
@@ -691,30 +727,30 @@ class _Reader:
     def clip(self, element, track_id, unit, scene):
         """Return (clip, played length), with the clip rewritten to play from beat 0, or None."""
         name = _name(element, "Unnamed clip")
-        place = f"in scene {scene['name']!r}" if scene else f"at beat {self.beats(_attribute(element, 'time'), unit):g}"
-        where = f"{self.where(track_id, scene)}: clip {name!r} {place}"
+        position = f"in scene {scene['name']!r}" if scene else f"at beat {self.beats(_attribute(element, 'time'), unit):g}"
+        place = self.where(track_id, scene), name, position
         if track_id not in self.tracks:
-            self.leave_out(element, track_id, f"{where} not read")
+            self.leave_out(element, track_id, place, "clip not read")
             return None
         if not _boolean(element, "enable", True):
-            self.remarks.append(f"{where} is deactivated and left out")
+            self.remark(place, "deactivated clips left out")
             return None
         if element.get("reference") is not None:
-            self.leave_out(element, track_id, f"{where} refers to content stored elsewhere, which is not read")
+            self.leave_out(element, track_id, place, "content stored elsewhere not read")
             return None
         inner = element.get("contentTimeUnit", unit)
         content, *others = list(element) or [None]
         for other in others:
-            self.skip(other, track_id, where)
+            self.skip(other, track_id, place)
         if content is None:
-            self.remarks.append(f"{where} has no content and is left out")
+            self.remark(place, "clips without content left out")
             return None
-        notes = self.notes(content, track_id, inner, where)
+        notes = self.notes(content, track_id, inner, place)
         if notes is None:
             return None
-        self.unknown(element, where)
+        self.unknown(element, place)
         if any(_attribute(element, fade, 0.0) for fade in ("fadeInTime", "fadeOutTime")):
-            self.remarks.append(f"{where}: fades not read")
+            self.remark(place, "fades not read")
 
         def inside(attribute, default):
             return self.beats(_attribute(element, attribute, default), inner)
@@ -723,7 +759,7 @@ class _Reader:
         low, high = inside("loopStart", 0.0), inside("loopEnd", -1.0)
         looped = high > low + EPSILON and high > start + EPSILON
         if not looped and (element.get("loopStart") or element.get("loopEnd")):
-            self.remarks.append(f"{where}: its loop has no length or ends before the clip starts; read as not looped")
+            self.remark(place, "loops without length or ending before the clip starts, read as not looped")
         played = self.beats(_attribute(element, "duration", 0.0), unit)
         if element.get("playStop") is not None:
             span = inside("playStop", None) - start
@@ -732,9 +768,9 @@ class _Reader:
             elif not looped:
                 played = min(played, span)
             if looped:
-                self.remarks.append(f"{where}: the playStop of a looped clip is not compared")
+                self.remark(place, "playStop of looped clips not read")
         if played <= 0:
-            self.leave_out(element, track_id, f"{where} has no usable length and is left out")
+            self.leave_out(element, track_id, place, "no usable length, left out")
             return None
 
         # Six decimals of a second can be more than EPSILON beats: put notes rounded off a border back on it.
@@ -749,21 +785,23 @@ class _Reader:
         total = len(notes)
         if looped and start > low + EPSILON:
             # Playback starts inside the loop: list the first, partial pass, then the loop.
-            self.remarks.append(f"{where} starts inside its loop; its first pass is written out before the loop")
+            self.remark(place, "clips starting inside their loop, first pass written out before the loop")
             loop_start, length = high - start, high - start + high - low
             kept = [n for n in notes if low - EPSILON <= n["beat"] < high - EPSILON]
             notes = moved([n for n in kept if n["beat"] >= start - EPSILON], -start) + moved(kept, loop_start - low)
         else:
-            loop_start, length = low - start, played
-            if looped and not (scene and start == 0):
-                length = high - start
+            # Bitwig 6.1.10 gives every looped launcher clip a duration of 4 beats; the loop end is its length.
+            loop_start, length = low - start, high - start if looped else played
             kept = [n for n in notes if n["beat"] >= start - EPSILON]
             notes = moved(kept, -start)
+        if looped:  # a note may lie or end behind the loop
+            ends = [n["beat"] + n["duration"] for n in notes]
+            length = max([length, *(end for end in ends if end > length + slack)])
         length = round(length, 9)
         loop = {"enabled": looped, "startBeats": round(max(0, loop_start), 9) if looped else 0,
                 "lengthBeats": round(high - low, 9) if looped else length}
         if hidden := total - len(kept):
-            self.skipped[where, "note", "outside the playable range not read"] += hidden
+            self.remark(place, "notes outside the playable range not read", hidden)
         clip = {"id": "", "track": self.tracks[track_id]["name"], "name": name, "lengthBeats": length, "loop": loop}
         if re.fullmatch("#[0-9a-fA-F]{6}", element.get("color", "")):
             clip["color"] = element.get("color")
@@ -804,8 +842,8 @@ class _Reader:
             for clip in element.iterfind("Clip"):
                 if found := self.clip(clip, track_id, unit, scene):
                     if any(c["track"] == found[0]["track"] and c["id"] in scene["clips"] for c in self.clips):
-                        self.leave_out(clip, track_id, f"{self.where(track_id)}: clip {found[0]['name']!r} is the second "
-                                                       f"in scene {scene['name']!r} and is left out")
+                        place = self.where(track_id), found[0]["name"], f"in scene {scene['name']!r}"
+                        self.leave_out(clip, track_id, place, "second clip in its slot, left out")
                     else:
                         scene["clips"].append(self.add_clip(found[0]))
         elif element.tag == "Markers" and scene is None:
@@ -821,7 +859,7 @@ class _Reader:
                     start = self.beats(_attribute(child, "time"), unit)
                     self.arrangement.append({"clip": clip_id, "startBeats": start, "lengthBeats": played})
         else:
-            self.skip(element, track_id, self.where(track_id, scene))
+            self.skip(element, track_id, (self.where(track_id, scene), "", ""))
 
 
 def read_dawproject(path):
@@ -838,7 +876,7 @@ def read_dawproject(path):
                 title = _read_xml(archive, "metadata.xml").findtext("Title", "")
         if project.tag != "Project":
             raise SongError(f"project.xml: starts with <{project.tag}>, not <Project>")
-        return _Reader(project).read(title if title.strip() else "Untitled")
+        return _Reader(project).read(title)
     except zipfile.BadZipFile as error:
         raise SongError(f"{path}: not a DAWproject file: {error}") from None
     except RecursionError:
@@ -858,8 +896,8 @@ def _compare_fields(where, actual, expected, tolerances):
     return result
 
 
-def _compare_notes(where, actual, expected):
-    """Compare lists of (beat, duration, note)."""
+def _compare_notes(where, actual, expected, song_end=None):
+    """Compare lists of (beat, duration, note). Extra notes that all start after song_end become one line."""
     result = []
     left = {}
     for heard in sorted(actual, key=lambda h: h[0]):
@@ -879,15 +917,22 @@ def _compare_notes(where, actual, expected):
             result.append(f"{label(beat, note)}: velocity is {other['velocity']}, expected {note['velocity']}")
         if _differs(length, duration, BEAT_TOLERANCE):
             result.append(f"{label(beat, note)}: duration is {length:.6g}, expected {duration:.6g}")
-    return result + [f"{label(beat, note)} is not in the song" for voice in left.values() for beat, _, note in voice]
+    extra = [(beat, note) for voice in left.values() for beat, _, note in voice]
+    if extra and song_end is not None and all(beat >= song_end - BEAT_TOLERANCE for beat, _ in extra):
+        return result + [f"{where}: {_count(len(extra), 'note')} after the end of the song (beat {song_end:g}), "
+                         "a recording overrun?"]
+    return result + [f"{label(beat, note)} is not in the song" for beat, note in extra]
 
 
 def _compare_launcher_clip(where, actual, expected):
-    result = _compare_fields(where, actual, expected, {"name": None, "lengthBeats": BEAT_TOLERANCE})
+    result = _compare_fields(where, actual, expected, {"name": None})
     result += _compare_fields(f"{where}.loop", actual["loop"], expected["loop"], {"enabled": None})
-    if actual["loop"]["enabled"] and expected["loop"]["enabled"]:  # a file has no place for an inactive loop
+    looped = actual["loop"]["enabled"], expected["loop"]["enabled"]
+    if all(looped):  # the loop sets what is heard, not lengthBeats
         result += _compare_fields(f"{where}.loop", actual["loop"], expected["loop"],
                                   {"startBeats": BEAT_TOLERANCE, "lengthBeats": BEAT_TOLERANCE})
+    elif not any(looped):  # a file has no place for an inactive loop
+        result += _compare_fields(where, actual, expected, {"lengthBeats": BEAT_TOLERANCE})
 
     def playable(clip):
         loop = clip["loop"]
@@ -912,15 +957,15 @@ def _compare_markers(actual, expected):
 def compare_songs(expected, actual, problems=()):
     """Compare a song from load_song with what read_dawproject returned. Return (differences, remarks)."""
     remarks = []
-    if actual["title"] != expected["title"]:
+    if actual["title"] not in (expected["title"], UNTITLED):
         remarks.append(f"the title is {actual['title']!r}, not {expected['title']!r}")
     result = _compare_fields("song", actual, expected, {"tempo": TEMPO_TOLERANCE, "timeSignature": None})
 
-    def extra(kind, name, has_clips):
-        if has_clips:
-            result.append(f"{kind}s[{name!r}]: holds clips but is not in the song")
-        else:
-            remarks.append(f"{kind} {name!r} is not in the song and holds no note clips")
+    def extra(kind, holding_clips):
+        """Report tracks or scenes that are not in the song, given as {name: whether it holds note clips}."""
+        result.extend(f"{kind}s[{name!r}]: holds clips but is not in the song" for name, holds in holding_clips.items() if holds)
+        if empty := [repr(name) for name, holds in holding_clips.items() if not holds]:
+            remarks.append(f"{kind}s without note clips that are not in the song: {', '.join(empty)}")
 
     tracks = {track["name"]: track for track in actual["tracks"]}
     for track in expected["tracks"]:
@@ -931,10 +976,8 @@ def compare_songs(expected, actual, problems=()):
             result += _compare_fields(where, tracks[track["name"]], track, {
                 "kind": None, "volumeDb": VOLUME_TOLERANCE, "pan": PAN_TOLERANCE, "mute": None})
     known = {track["name"] for track in expected["tracks"]}
-    for name in tracks:
-        if name not in known:
-            extra("track", name, any(clip["track"] == name for clip in actual["clips"])
-                  or any(track == name and about_notes for track, about_notes, _ in problems))
+    used = {clip["track"] for clip in actual["clips"]} | {name for name, about_notes, _ in problems if about_notes}
+    extra("track", {name: name in used for name in tracks if name not in known})
     for name, _, text in problems:
         (result if name in known else remarks).append(text)
 
@@ -951,9 +994,7 @@ def compare_songs(expected, actual, problems=()):
 
     (have, have_heard), (want, want_heard) = resolved(actual), resolved(expected)
     result += [f"scenes[{name!r}]: missing" for name in want if name not in have]
-    for name in have:
-        if name not in want:
-            extra("scene", name, bool(have[name]))
+    extra("scene", {name: bool(have[name]) for name in have if name not in want})
     order = [name for name in have if name in want]
     if order != [name for name in want if name in have]:
         result.append(f"scenes: the order is {', '.join(order)}")
@@ -967,8 +1008,9 @@ def compare_songs(expected, actual, problems=()):
             else:
                 result += _compare_launcher_clip(where, have[name][track], want[name][track])
 
+    song_end = max((entry["startBeats"] + entry["lengthBeats"] for entry in expected["arrangement"]), default=None)
     for track in dict.fromkeys([*want_heard, *have_heard]):
-        result += _compare_notes(f"arrangement.{track}", have_heard.get(track, []), want_heard.get(track, []))
+        result += _compare_notes(f"arrangement.{track}", have_heard.get(track, []), want_heard.get(track, []), song_end)
     return result + _compare_markers(actual["markers"], expected["markers"]), remarks
 
 

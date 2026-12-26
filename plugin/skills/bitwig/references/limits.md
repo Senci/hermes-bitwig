@@ -1,7 +1,8 @@
 # Limits
 
-Nothing here has been tested by this plugin in a live Bitwig. Sources:
+Sources:
 
+- **[M]** measured by this project on Bitwig 6.1.10, Linux Flatpak: [verification](https://github.com/Senci/hermes-bitwig/blob/main/docs/verification.md)
 - **[B]** reported by the bridge's author, measured on Bitwig 6.1.7: [limitations](https://github.com/zkyron-de/agent-bridge-for-bitwig/blob/v2.2.0/docs/limitations.md), [tools](https://github.com/zkyron-de/agent-bridge-for-bitwig/blob/v2.2.0/docs/tools.md)
 - **[S]** read in the bridge's 2.2.0 source; the effect in Bitwig is untested
 - **[A]** Bitwig's controller API reference, API 25, shipped with 6.1.10
@@ -36,7 +37,7 @@ Recording into the Arranger (`bitwig_arrange_launcher_clips`):
 - Start and end regions on bar lines. Later starts are launched with one-bar quantization, and stops follow the project's default launch quantization, so set that to `1` first [S].
 - `clipName` is not checked against the slot. Read the launcher first [S].
 - Success means the recording ran to its end. The Arranger content is not read back [S]; to check it, the user exports a DAWproject and you run `compare`.
-- What happens to clips already in the range is unknown. Recording also runs half a beat past the end [S]. Record only where the range and the bar after it are empty.
+- Recording replaces what is in its range and runs past the end: 1.6 to 2.5 beats in three runs, enough to add audible notes [M]. The next section recorded there cuts the tail off cleanly; after the last section it stays, and the user has to trim it. Record only where the range and the bar after it are empty.
 - It runs the transport at 666 BPM and then restores tempo, loop, arming and playhead [B]. Tell the user before starting.
 
 ## Surprises
@@ -52,6 +53,9 @@ Recording into the Arranger (`bitwig_arrange_launcher_clips`):
 - Direct device parameters move in 1/127 steps; remote controls are finer [B].
 - Tools briefly change the user's selection; `bitwig_create_track` leaves the new track selected [B].
 - Moving the playhead also moves the play start marker [B].
+- Two notes of the same pitch may not overlap: Bitwig shortens the first [M].
+- A clip write can stop half-way on a busy computer although the notes arrived; repeat it with `replace: true` [M].
+- Bitwig ignores instruments named in a DAWproject file [M]. Add them live.
 - One tool call may be several undo steps: the API has no way to group them [A]. Check after each undo.
 - Save overwrites the open project file. On a project that was never saved it opens a dialog only the user can answer [B]. Save only when asked.
 
@@ -60,5 +64,5 @@ Recording into the Arranger (`bitwig_arrange_launcher_clips`):
 - Bitwig listens on UDP 50701 on all network interfaces; the API takes a port but no address [A]. Requests without the secret are dropped, and replies go only to 127.0.0.1 [S]. See the firewall note in [setup.md](setup.md#firewall).
 - Any program running as the same user can read the secret and control Bitwig.
 - The bridge logs every request and reply, including project, track and clip names and notes, to `~/.config/agent-bridge-for-bitwig/logs/agent-bridge-for-bitwig.jsonl`. Long replies are cut, and nothing deletes old entries [S]. The user may delete the file.
-- The bridge itself sends nothing over the network [B]. `npx` contacts the npm registry to download the package. Its own version is pinned; its dependencies are version ranges [S].
+- The bridge itself sends nothing over the network [B]. `bunx` contacts the npm registry to download the package and its dependencies. Its own version is pinned; its dependencies are version ranges [S].
 - What the tools return becomes part of the conversation and goes to the user's model provider.

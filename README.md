@@ -2,7 +2,7 @@
 
 A plugin for [Hermes Agent](https://github.com/NousResearch/hermes-agent) that lets the agent write and edit songs in Bitwig Studio.
 
-**Status: pre-release. Nothing here has been tested against a running Bitwig Studio yet.** Use throwaway projects only.
+**Status: pre-release.** Live control and generated files work in our tests with Bitwig Studio 6.1.10 on Linux ([results](docs/verification.md)). Work on throwaway projects or saved copies.
 
 ## What it does
 
@@ -15,7 +15,7 @@ Live control comes from [agent-bridge-for-bitwig](https://github.com/zkyron-de/a
 
 - Hermes Agent 1.1 or newer
 - Bitwig Studio 6.1; the target is the Flatpak on Linux
-- Node.js 20 or newer, with `npx` on the `PATH` Hermes uses
+- [Bun](https://bun.com), with `bunx` on the `PATH` Hermes uses; tested with 1.5.0. Node.js is not needed. Without Bun, see the [setup guide](plugin/skills/bitwig/references/setup.md#2-install-ask-first)
 - Python 3.11 or newer for the DAWproject script
 
 ## Install
@@ -23,7 +23,7 @@ Live control comes from [agent-bridge-for-bitwig](https://github.com/zkyron-de/a
 1. Start Bitwig once so that it creates its user folder. Then install the bridge's controller script and secret:
 
    ```sh
-   npx -y agent-bridge-for-bitwig@2.2.0 setup
+   bunx --bun agent-bridge-for-bitwig@2.2.0 setup
    ```
 
 2. In Bitwig, open Settings > Controllers > Add Controller and choose Agent Bridge for Bitwig.
@@ -51,7 +51,7 @@ To remove the plugin, run `hermes plugins remove bitwig`. The controller script,
 
 ## Limits
 
-- Existing Arranger clips cannot be edited directly. Recording into the Arranger covers the first eight scenes and at most 1024 beats at a time.
+- Existing Arranger clips cannot be edited directly. Recording into the Arranger covers the first eight scenes and at most 1024 beats at a time, and leaves a tail of about 1.5 to 2.5 beats after the last section that you trim by hand.
 - No editing of automation curves or audio clips, and no audio export.
 - You open, create, close and export projects yourself.
 - Generated files contain no instruments. The agent can add them live after you open the file.
@@ -67,18 +67,25 @@ More: [limits](plugin/skills/bitwig/references/limits.md), [song format](plugin/
 
 ## Network and local data
 
-These points come from the bridge's documentation and source; we have not checked them on a running Bitwig.
+We confirmed the open port on Bitwig 6.1.10; the other points come from the bridge's documentation and source.
 
 - Bitwig opens the bridge's UDP port 50701 on all network interfaces, and the controller API offers no way to limit it. Requests without a per-install secret are dropped. Block incoming UDP 50701 in your firewall if you do not trust your network ([bridge security policy](https://github.com/zkyron-de/agent-bridge-for-bitwig/blob/v2.2.0/SECURITY.md)).
 - Any program running as your user can read the secret and control the bridge.
 - The bridge logs requests and replies, including notes, to a file in your user configuration folder, and never deletes old entries.
-- `npx` downloads the bridge from npm. Its version is pinned, but its own dependencies use version ranges, and the package has no provenance attestation.
+- `bunx` downloads the bridge from npm into Bun's cache. Its version is pinned, but its own dependencies use version ranges, and the package has no provenance attestation.
 
 What the agent reads from your project also goes to the model provider you use with Hermes.
 
 ## Tested versions
 
-None yet. The bridge's author reports testing version 2.2.0 with Bitwig Studio 6.1.7, on Linux as a Flatpak.
+| Component | Version |
+|---|---|
+| Bitwig Studio | 6.1.10, Flatpak, Arch Linux |
+| agent-bridge-for-bitwig | 2.2.0 |
+| Bun | 1.5.0 |
+| Hermes Agent | 1.1.1 |
+
+What was run and what is still untested: [verification](docs/verification.md). The bridge's author reports testing 2.2.0 with Bitwig Studio 6.1.7 on Linux, macOS and Windows.
 
 ## Development
 

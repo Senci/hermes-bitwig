@@ -1,3 +1,6 @@
+# Local research wiki
+/.wiki/
+
 # Python
 __pycache__/
 *.py[cod]

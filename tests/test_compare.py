@@ -6,7 +6,7 @@ import zipfile
 
 import pytest
 from support import (
-    EXPORT, MISSING, SONG, assert_schema_valid, compare, edited, pack, project_xml, run, save, track_named, write,
+    EXPORT, MISSING, RECORDED, SONG, assert_schema_valid, compare, edited, pack, project_xml, run, save, track_named, write,
 )
 
 BASE = {
@@ -45,7 +45,6 @@ TOLERANCES = [
     ("clips.0.notes.0.velocity", 1, 2),
     ("clips.0.notes.0.beat", 1 / 960, 2 / 960),
     ("clips.0.notes.0.duration", 0.0019, 0.0021),
-    ("clips.0.lengthBeats", 0.0019, 0.0021),
     ("clips.0.loop.lengthBeats", 0.0019, 0.0021),
     ("clips.1.notes.0.velocity", 1, 2),
     ("clips.1.notes.0.beat", 1 / 960, 2 / 960),
@@ -150,7 +149,8 @@ def test_empty_extra_track_or_scene_is_a_remark_but_one_with_clips_is_a_differen
     file = write(tmp_path, BASE)
     without_empty = compare(tmp_path, edited(BASE, ("title", "Other"), ("tracks.1", MISSING), ("scenes.1", MISSING)), file)
     assert_equal(without_empty)
-    for remark in ("title is 'Base'", "track 'Keys'", "scene 'Two'"):
+    for remark in ("title is 'Base'", "tracks without note clips that are not in the song: 'Keys'",
+                   "scenes without note clips that are not in the song: 'Two'"):
         assert remark in without_empty.stdout
 
     no_bass = edited(BASE, ("tracks.0", MISSING), ("clips", []), ("scenes.0", MISSING), ("arrangement", []))
@@ -163,6 +163,25 @@ def test_position_of_a_disabled_loop_is_ignored(tmp_path):
     song = edited(BASE, ("clips.0.loop.enabled", False))
     other = edited(song, ("clips.0.loop.startBeats", 2), ("clips.0.loop.lengthBeats", 1))
     assert_equal(compare(tmp_path, other, write(tmp_path, song)))
+
+
+def test_length_of_a_launcher_clip_counts_only_without_a_loop(tmp_path):
+    file = write(tmp_path, LAUNCHER_ONLY)
+    for sign in (1, -1):
+        assert_equal(compare(tmp_path, edited(LAUNCHER_ONLY, ("clips.0.lengthBeats", 8 + sign * 0.0019)), file))
+        assert_different(compare(tmp_path, edited(LAUNCHER_ONLY, ("clips.0.lengthBeats", 8 + sign * 0.0021)), file))
+    # BASE loops clip a over its first 4 beats
+    assert_equal(compare(tmp_path, edited(BASE, ("clips.0.lengthBeats", 4)), write(tmp_path, BASE, "looped")))
+
+
+def test_notes_behind_the_loop_survive_a_round_trip(tmp_path):
+    notes = BASE["clips"][0]["notes"] + [{"beat": 3.5, "pitch": 41, "duration": 2}, {"beat": 6, "pitch": 42, "duration": 1}]
+    file = write(tmp_path, edited(BASE, ("clips.0.notes", notes)))
+    inspected = run("inspect", "--json", file)
+    assert "does not fit" not in inspected.stderr and "outside" not in inspected.stderr
+    song = json.loads(inspected.stdout)
+    assert (song["clips"][0]["lengthBeats"], len(song["clips"][0]["notes"])) == (7, 4)
+    assert_equal(compare(tmp_path, song, file))
 
 
 def test_note_that_outlasts_its_clip_is_read_with_a_remark(tmp_path):
@@ -233,7 +252,7 @@ def test_play_stop_of_a_looped_clip_is_a_remark(tmp_path):
     song = edited(ARRANGEMENT_ONLY, ("clips.0.loop.enabled", True))
     result = compare(tmp_path, song, changed(tmp_path, song, set_on(".//Clip", playStop="4")))
     assert_equal(result)
-    assert "track 'Bass': clip 'A' at beat 0: the playStop" in result.stdout
+    assert "track 'Bass': playStop of looped clips not read (1, in clip 'A')" in result.stdout
 
 
 @pytest.mark.parametrize("value", ["false", "0"])
@@ -317,7 +336,7 @@ def test_clip_form_that_is_not_read(tmp_path, clip, place):
     assert_unread(compare(tmp_path, FOUR, changed(tmp_path, FOUR, add_to(place, clip.format(NOTES)))))
     audio = compare(tmp_path, FOUR, changed(tmp_path, FOUR, add_to(place, clip.format(AUDIO))))
     assert_equal(audio)
-    assert "track 'Bass': clip 'Extra'" in audio.stdout
+    assert "Remark: track 'Bass': " in audio.stdout and "(1, in clip 'Extra')" in audio.stdout
 
 
 @pytest.mark.parametrize("place", ["Arrangement//Clips", "Scenes/Scene[2]//ClipSlot"], ids=["arrangement", "launcher"])
@@ -354,7 +373,7 @@ def test_notes_without_a_clip_or_in_an_unusual_place(tmp_path):
         lane(root, "Master").find("Clips").append(ET.fromstring(f"<Clip {EXTRA}>{notes}</Clip>"))
     result = compare(tmp_path, FOUR, changed(tmp_path, FOUR, scoped))
     assert_different(result)
-    assert "track 'Master': clip 'Extra' at beat 8 not read" in result.stdout
+    assert "track 'Master': clip 'Extra' at beat 8: clip not read" in result.stdout
 
 
 def test_unread_notes_on_other_tracks(tmp_path):
@@ -365,7 +384,7 @@ def test_unread_notes_on_other_tracks(tmp_path):
     assert "tracks['Spare']: holds clips but is not in the song" in spare.stdout
     master = compare(tmp_path, FOUR, changed(tmp_path, FOUR, lambda root: lane(root, "Master").find("Clips").append(ET.fromstring(clip))))
     assert_equal(master)
-    assert "track 'Master': clip 'Extra' at beat 8 not read" in master.stdout
+    assert "track 'Master': clip not read (1, in clip 'Extra')" in master.stdout
 
 
 def test_inspect_remarks_on_unread_notes(tmp_path):
@@ -373,26 +392,26 @@ def test_inspect_remarks_on_unread_notes(tmp_path):
     for command in (("inspect", file), ("inspect", "--json", file)):
         result = run(*command)
         assert result.returncode == 0
-        assert "Remark: track 'Bass': clip 'Extra' at beat 8 refers to" in result.stdout + result.stderr
+        assert "Remark: track 'Bass': clip 'Extra' at beat 8: content stored elsewhere" in result.stdout + result.stderr
 
 
-CLIP_A = "track 'Bass': clip 'A' at beat 0"
+IN_CLIP_A = "not read (1, in clip 'A')"
 VOLUME = "Structure/Track/Channel/Volume"
 SEND = '<Sends><Send><Volume unit="decibel" value="-6"/></Send></Sends>'
 REMARKS = {
-    "fade": (set_on(".//Clip", fadeInTime="1"), f"{CLIP_A}: fades"),
-    "unknown clip attribute": (set_on(".//Clip", gain="2"), f"{CLIP_A}: 1 Clip attribute 'gain'"),
-    "unknown note attribute": (set_on(".//Note", chance="0.5"), f"{CLIP_A}: 1 Note attribute 'chance'"),
-    "release velocity": (set_on(".//Note", rel="0.1"), f"{CLIP_A}: 1 note with a release velocity"),
-    "no velocity": (set_on(".//Note", vel=None, rel=None), f"{CLIP_A}: 1 note without a velocity"),
-    "note expression": (add_to(".//Note", '<Points><Target expression="gain"/></Points>'), f"{CLIP_A}: 1 note expression"),
-    "unusable loop": (set_on(".//Clip", loopStart="4", loopEnd="4"), f"{CLIP_A}: its loop"),
+    "fade": (set_on(".//Clip", fadeInTime="1"), f"track 'Bass': fades {IN_CLIP_A}"),
+    "unknown clip attribute": (set_on(".//Clip", gain="2"), f"track 'Bass': Clip attribute 'gain' {IN_CLIP_A}"),
+    "unknown note attribute": (set_on(".//Note", chance="0.5"), f"track 'Bass': Note attribute 'chance' {IN_CLIP_A}"),
+    "release velocity": (set_on(".//Note", rel="0.1"), f"track 'Bass': release velocities {IN_CLIP_A}"),
+    "no velocity": (set_on(".//Note", vel=None, rel=None), "track 'Bass': notes without a velocity, read as 100 (1, in clip 'A')"),
+    "note expression": (add_to(".//Note", '<Points><Target expression="gain"/></Points>'), f"track 'Bass': note expressions {IN_CLIP_A}"),
+    "unusable loop": (set_on(".//Clip", loopStart="4", loopEnd="4"), "track 'Bass': loops without length"),
     "no volume": (set_on(VOLUME, value=None), "track 'Bass': levels missing or in an unknown unit; volume 0 dB assumed"),
     "send in decibel": (lambda root: root.find("Structure/Track/Channel").insert(2, ET.fromstring(SEND)), "track 'Bass': send"),
     "output": (lambda root: root.find("Structure/Track/Channel").set("destination", root.find(".//Volume").get("id")),
                "track 'Bass': its output"),
     "loose channel": (add_to("Structure", '<Channel name="Bus"/>'), "Channel 'Bus' outside the tracks"),
-    "tempo automation": (add_to("Arrangement", '<TempoAutomation><Target/></TempoAutomation>'), "arrangement: 1 tempo automation"),
+    "tempo automation": (add_to("Arrangement", '<TempoAutomation><Target/></TempoAutomation>'), "arrangement: tempo automation not read (1)"),
 }
 
 
@@ -412,8 +431,8 @@ def test_every_clip_that_does_not_fit_the_format_is_named(tmp_path):
         first.find("Notes/Note[4]").set("duration", "3")
         second.set("time", "7.5")
     result = compare(tmp_path, song, changed(tmp_path, song, change))
-    assert "track 'Bass': clip 'Long': the content does not fit" in result.stdout
-    assert "track 'Bass': clip 'A' at beat 7.5: the content does not fit" in result.stdout
+    assert "track 'Bass': the content of clip 'Long' does not fit" in result.stdout
+    assert "track 'Bass': the arrangement of clip 'A' does not fit" in result.stdout
     assert "overlaps" in result.stdout
 
 
@@ -483,6 +502,81 @@ def test_silent_track_volume_is_readable(tmp_path):
     assert result.returncode == 0, result.stderr
     bass = next(track for track in json.loads(result.stdout)["tracks"] if track["name"] == "Bass")
     assert bass["volumeDb"] == -120
+
+
+# Trimmed export from Bitwig 6.1.10
+
+GAIN = '<RealPoint value="1.000000" interpolation="linear" time="0.000000"/>'
+
+
+def recorded(folder, *replacements):
+    """Pack the export, with text of its project.xml replaced."""
+    project = (RECORDED / "project.xml").read_text("utf-8")
+    for old, new in replacements:
+        assert old in project
+        project = project.replace(old, new)
+    return pack(folder / "recorded.dawproject", project, (RECORDED / "metadata.xml").read_text("utf-8"))
+
+
+def recorded_song():
+    return json.loads((RECORDED / "song.json").read_text("utf-8"))
+
+
+def test_recorded_export_differs_only_by_its_overrun(tmp_path):
+    result = compare(tmp_path, recorded_song(), recorded(tmp_path))
+    assert result.returncode == 1
+    assert result.stdout.splitlines() == [
+        "arrangement.Kick: 1 note after the end of the song (beat 32), a recording overrun?",
+        "arrangement.Bass: 2 notes after the end of the song (beat 32), a recording overrun?",
+        "2 differences",
+        "Remark: the file has no title",
+        "Remark: master track 'Master' is not part of the song: volume 0.0 dB, pan 0.0, muted",
+        "Remark: devices not read: 'v8 Kick' on 'Kick', 'Polymer' on 'Bass'",
+        "Remark: tracks without note clips that are not in the song: 'Inst 1', 'FX 1'",
+        "Remark: scenes without note clips that are not in the song: 'Scene 3', 'Scene 4'",
+    ]
+
+
+def test_recorded_export_without_overrun_is_equal(tmp_path):
+    assert_equal(compare(tmp_path, recorded_song(), recorded(tmp_path, ('duration="33.62282466888428"', 'duration="32.0"'))))
+
+
+def test_extra_notes_before_the_end_are_listed_one_by_one(tmp_path):
+    song = edited(recorded_song(), ("clips.0.notes.1", MISSING))
+    result = compare(tmp_path, song, recorded(tmp_path))
+    assert "arrangement.Kick: note pitch 36 channel 0 at beat 2.5 is not in the song" in result.stdout
+    assert "arrangement.Kick: note pitch 36 channel 0 at beat 32 is not in the song" in result.stdout
+    assert "arrangement.Bass: 2 notes after the end" in result.stdout
+
+
+def test_recorded_launcher_clip_is_as_long_as_its_loop(tmp_path):
+    song = json.loads(run("inspect", "--json", recorded(tmp_path)).stdout)
+    assert {clip["name"]: clip["lengthBeats"] for clip in song["clips"]} == {"Kick Verse": 4, "Bass Verse": 8}
+    result = compare(tmp_path, edited(recorded_song(), ("clips.0.loop", {"lengthBeats": 3})), recorded(tmp_path))
+    assert "scenes['Verse'].Kick.loop.lengthBeats: is 4.0, expected 3" in result.stdout
+
+
+@pytest.mark.parametrize("old, new, remark", [
+    (GAIN, GAIN.replace("1.000000", "0.500000"), "note expressions"),
+    (GAIN, GAIN + GAIN.replace("1.000000", "0.999000"), "note expressions"),
+    ('expression="gain"', 'expression="pan"', "note expressions"),
+    ('rel="0.787402"', 'rel="0.779528"', "release velocities"),
+])
+def test_values_that_are_not_the_default_are_one_remark_per_track(tmp_path, old, new, remark):
+    result = compare(tmp_path, recorded_song(), recorded(tmp_path, (old, new)))
+    lines = [line for line in result.stdout.splitlines() if remark in line]
+    assert lines == [f"Remark: track 'Kick': {remark} not read (4, in clip 'Kick Verse')",
+                     f"Remark: track 'Bass': {remark} not read (12, in clip 'Bass Verse')"]
+
+
+def test_overlapping_notes_of_an_export_are_read_with_a_remark(tmp_path):
+    file = recorded(tmp_path, ('time="0.000000" duration="1.500000" channel="0" key="45"',
+                               'time="0.000000" duration="1.750000" channel="0" key="45"'))
+    result = run("inspect", "--json", file)
+    assert result.returncode == 0
+    bass = next(clip for clip in json.loads(result.stdout)["clips"] if clip["name"] == "Bass Verse")
+    assert len(bass["notes"]) == 6 and bass["notes"][0]["duration"] == 1.75
+    assert "track 'Bass': the content of clip 'Bass Verse' does not fit the song format" in result.stderr
 
 
 # Bad files

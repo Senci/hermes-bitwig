@@ -1,12 +1,12 @@
 # Bitwig plugin for Hermes Agent
 
-Lets Hermes write and edit songs in an open Bitwig Studio project, and generate new songs as DAWproject files. Pre-release; its behaviour in a running Bitwig Studio is untested so far.
+Lets Hermes write and edit songs in an open Bitwig Studio project, and generate new songs as DAWproject files. Pre-release, tested with Bitwig Studio 6.1.10 (Flatpak) on Linux.
 
 Requirements, installation, examples and limits are in the [project README](https://github.com/Senci/hermes-bitwig#readme). The setup steps are in [setup.md](skills/bitwig/references/setup.md).
 
 ## What it runs and stores
 
-- Hermes starts `npx -y agent-bridge-for-bitwig@2.2.0`, a third-party MCP server. `npx` downloads it from npm. The version is pinned, but its dependencies use version ranges and the package has no provenance attestation.
+- Hermes starts `bunx --bun agent-bridge-for-bitwig@2.2.0`, a third-party MCP server. `bunx` downloads it from npm into Bun's cache. The version is pinned, but its dependencies use version ranges and the package has no provenance attestation.
 - The bridge's `setup` command, which you approve or run yourself, writes a controller script to Bitwig's user folder and a secret to your user configuration folder.
 - Bitwig opens UDP port 50701 on all network interfaces. Requests without the secret are dropped. Block the port in your firewall if you do not trust your network.
 - Any program running as your user can read the secret and control the bridge.

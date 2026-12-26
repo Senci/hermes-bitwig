@@ -3,8 +3,8 @@
   "mcpServers": {
     "bitwig": {
       "type": "stdio",
-      "command": "npx",
-      "args": ["-y", "agent-bridge-for-bitwig@2.2.0"]
+      "command": "bunx",
+      "args": ["--bun", "agent-bridge-for-bitwig@2.2.0"]
     }
   }
 }
