@@ -13,7 +13,7 @@ Limits of the song file itself are in [song-format.md](song-format.md).
 ## Neither route can
 
 - Edit clips that are already in the Arranger. No API method was found to list or address them [A]. The live route can only record launcher clips into it [B].
-- Read or write automation curves. The API has none [A]; DAWproject can store them [D], but this plugin's script does not.
+- Read automation curves or edit their points. The API offers neither [A]; DAWproject can store them [D], but this plugin's script does not. The bridge can only switch on automation write (`automationWrite` in `bitwig_transport`), so that Bitwig records parameter changes made during playback [S]; this skill has no workflow for it.
 - Edit audio clips, or render and export audio.
 - Open, create or close a project, or answer a dialog [B]. The user opens and exports files.
 - Edit an existing song through a file. DAWproject describes only four built-in devices in detail (EQ, compressor, gate, limiter) and others at most by name and id [D], so exporting and importing again can lose devices or their settings.
