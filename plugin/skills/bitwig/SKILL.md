@@ -15,6 +15,8 @@ This plugin has only been tested with Bitwig 6.1.10 on Linux (Flatpak). Trust wh
 
 Hermes registers the tools as `mcp__<server>__bitwig_status` and so on. If they are not in your tool list, search for "bitwig" with `tool_search` and run them with `tool_call`. This skill uses the short names.
 
+For mix diagnostics, kick/bass handoff or reference comparisons, load `bitwig:audio-audit` with `skill_view` and use existing exports. During another session stay offline: do not query or change the live project.
+
 ## Choose the route
 
 | Request | Route |

@@ -2,6 +2,8 @@
 
 Build `hermes-bitwig`, a public MIT plugin for Hermes Agent 1.1+. It lets the agent write and edit songs in a running Bitwig Studio 6.1 through the public controller API, and generate new songs as DAWproject files that the user opens in Bitwig. Reuse existing MIT projects before writing code.
 
+The development build also compares authorized offline audio exports without live access. See the [audit scope](audio-audit.md).
+
 v0.1 can:
 
 - be set up on Linux (Flatpak) from the README, with one manual step in Bitwig's controller settings
