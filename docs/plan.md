@@ -2,6 +2,8 @@
 
 Status: M0, M1 and M2 done, 2026-12-26; results in [verification](verification.md). The reasoning below was written before the live tests. "Verified" means we checked it, "reported" means a project or vendor states it.
 
+Post-v0.1 addition: [offline audit](audio-audit.md) uses a second portable skill, without changing either write path. Audio export and live analysis remain out of scope.
+
 ## 1. Architecture
 
 v0.1 is a thin [portable plugin](https://github.com/NousResearch/hermes-agent/blob/v1.1.0/apps/docs/content/en/developer-guide/plugins/index.md): one pinned third-party live bridge, one skill, one small script. We write no MCP server and no Bitwig controller code.

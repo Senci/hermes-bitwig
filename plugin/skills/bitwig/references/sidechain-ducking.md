@@ -8,7 +8,7 @@ Turning a track down for a moment so that the kick has room. This page holds for
 
 ## Before you duck
 
-1. Shorten the kick and the bass notes first, so that they overlap as little as possible. Duck what is left.
+1. Trim the kick and the bass notes only where they overlap, and duck what is left. Do not shorten the bass further than that: tight does not mean short.
 2. Work out the time you have: one 16th is 15000 / BPM milliseconds, 125 ms at 120 BPM. The gain should be back when the next note that matters starts.
 
 ## Choose a way

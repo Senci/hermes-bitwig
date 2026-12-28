@@ -23,7 +23,7 @@ The gain has to be back at the first bass 16th, one 16th after the kick:
 |---|---|---|---|---|---|
 | One 16th | 109 ms | 107 ms | 103 ms | 101 ms | 100 ms |
 
-- Shorten first: kick and bass that take turns may need little or no ducking.
+- Remove the overlap first: kick and bass that take turns may need little or no ducking. Inferred: tight does not mean short, so keep the note length above and trim only what runs into the kick.
 - For an exact cut use [way B](../sidechain-ducking.md#b-fx-grid-patch). Its starting values recover in about 100 ms with a 75 ms kick (calculated); after a longer kick the level returns later.
 - Sources disagree. One guide wants a [fast, gated duck](https://www.myloops.net/how-to-make-psytrance-kick-and-bass-work-together) instead of a slow compressor. Another [does without ducking](https://ableton.onefootstep.us/deconstructions/psytrance-track.html) and high-passes the bass while the kick plays.
 

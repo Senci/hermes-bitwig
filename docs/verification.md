@@ -2,6 +2,10 @@
 
 What was run, and the result.
 
+## Offline audio, 0.2.0
+
+See [audio audit qualification](audio-audit.md#checks). Tests use generated signals, not a live session. An unchanged edit must not be flagged when one beat in a 32-beat baseline repeat drops by 12 dB. The same fixture checks that a separate 3 dB change is still located correctly.
+
 ## Live, 2026-12-26
 
 Bitwig Studio 6.1.10 (Flatpak, user install), Arch Linux, agent-bridge-for-bitwig 2.2.0 run with Bun 1.5.0, throwaway projects, computer under heavy load. The numbers follow the [M0 questions](plan.md#m0-live-spike).

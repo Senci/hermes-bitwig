@@ -1,8 +1,10 @@
 # Bitwig plugin for Hermes Agent
 
-Lets Hermes write and edit songs in an open Bitwig Studio project, and generate new songs as DAWproject files. Early release (0.1.0), tested with Bitwig Studio 6.1.10 (Flatpak) on Linux.
+Lets Hermes write and edit songs in an open Bitwig Studio project, and generate new songs as DAWproject files. Early release (0.2.0), tested with Bitwig Studio 6.1.10 (Flatpak) on Linux.
 
 Requirements, installation, examples and limits are in the [project README](https://github.com/Senci/hermes-bitwig#readme). The setup steps are in [setup.md](skills/bitwig/references/setup.md).
+
+For offline comparisons see [audio-audit](skills/audio-audit/SKILL.md). Its optional Python wheels install into a separate environment. It reads local manifests and exports, optionally pipes decoded samples to FFmpeg, and prints private measurements and file hashes. It does not use the bridge. Enabling the full plugin can start the bridge independently.
 
 ## What it runs and stores
 
