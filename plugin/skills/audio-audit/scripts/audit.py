@@ -84,6 +84,7 @@ def require(condition, message):
 
 
 def read_audio(root, spec):
+    expected = None
     data, hashes = {}, {}
     require(isinstance(spec, dict), "expected track object")
     require("mix" in spec and not spec.keys()-ROLES-{"aligned", "bpm", "sections"},
@@ -276,10 +277,10 @@ def screen(a, repeat, edit):
         x, y, z = [np.array([event[key] for event in row["events"]]) for row in (a, repeat, edit)]
         noise = float(np.percentile(abs(x-y), 95))
         delta = z-(x+y)/2
-        mask = abs(delta) > max(1., noise)
+        mask = abs(delta) > np.maximum(abs(x-y), max(1., noise))
         worst = None
         if mask.any():
-            i = int(abs(delta).argmax())
+            i = int(np.where(mask, abs(delta), -1).argmax())
             e = a["events"][i]
             worst = dict(sample=e["sample"], seconds=e["seconds"], beat=i+1,
                          delta_db=float(delta[i]), baseline_db=float((x[i]+y[i])/2))
@@ -313,6 +314,7 @@ def analyze(path, details, lufs):
     tracks = spec["tracks"]
     require(isinstance(tracks, dict) and "A" in tracks and all(k in ("A", "A2", "B", "C") or k.startswith("ref") for k in tracks),
             "expected A, optional A2/B/C or ref identifiers")
+    expected = original = None
     results = {}
     for name in sorted(tracks):
         track = tracks[name]

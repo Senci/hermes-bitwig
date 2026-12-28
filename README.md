@@ -2,7 +2,7 @@
 
 A plugin for [Hermes Agent](https://github.com/NousResearch/hermes-agent) that lets the agent write and edit songs in Bitwig Studio.
 
-**Status: early release (0.1.0).** Live control and generated files work in our tests with Bitwig Studio 6.1.10 on Linux ([results](docs/verification.md)). Work on throwaway projects or saved copies.
+**Status: early release (0.2.0).** Live control and generated files work in our tests with Bitwig Studio 6.1.10 on Linux ([results](docs/verification.md)). Work on throwaway projects or saved copies.
 
 ## What it does
 
@@ -11,7 +11,7 @@ A plugin for [Hermes Agent](https://github.com/NousResearch/hermes-agent) that l
 
 Live control comes from [agent-bridge-for-bitwig](https://github.com/zkyron-de/agent-bridge-for-bitwig/tree/v2.2.0), a separate MCP server that talks to its own controller script inside Bitwig. This plugin starts it and adds workflow skills and Python scripts for files and analysis.
 
-## Offline audio audit (development build)
+## Offline audio audit
 
 [Compare exported audio](plugin/skills/audio-audit/SKILL.md) without opening Bitwig. From this checkout set `S="$PWD/plugin/skills/audio-audit"` and follow the private environment setup there. For an installed build use the `skill_dir` from `skill_view(name="bitwig:audio-audit")`. [Example manifest and metrics](plugin/skills/audio-audit/references/measure.md) · [design and checks](docs/audio-audit.md).
 
@@ -22,7 +22,7 @@ Live control comes from [agent-bridge-for-bitwig](https://github.com/zkyron-de/a
 
 Analysis needs no Bun, controller or live setup. Installing the full plugin still includes MCP; don't enable it during a recording. The analyzer reads local audio, never plays or uploads it, and prints JSON with file hashes. Keep manifests, audio and reports outside the repository. Anything passed to Hermes may reach your model provider.
 
-## Requirements
+## Requirements for live control and DAWproject
 
 - Hermes Agent 1.1 or newer
 - Bitwig Studio 6.1; the target is the Flatpak on Linux
@@ -49,6 +49,8 @@ Analysis needs no Bun, controller or live setup. Installing the full plugin stil
 4. Start a new Hermes session with a Bitwig project open and ask: "Which Bitwig project is open?"
 
 Do step 1 first: without the secret the bridge does not start. The [setup guide](plugin/skills/bitwig/references/setup.md) has the details, checks and troubleshooting.
+
+To update from an earlier version, run `hermes plugins update bitwig` between sessions and start a fresh session. Audio dependencies are separate; follow the [audio setup](plugin/skills/audio-audit/SKILL.md) before the first comparison.
 
 To remove the plugin, run `hermes plugins remove bitwig`. The controller script, secret and log stay until you [uninstall the bridge](https://github.com/zkyron-de/agent-bridge-for-bitwig/blob/v2.2.0/docs/setup.md#uninstall).
 

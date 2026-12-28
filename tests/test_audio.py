@@ -107,16 +107,34 @@ def test_repeat_and_guardrail(tmp_path):
     assert cli(tmp_path, spec)["edits"]["B"]["busy"]["peak_db"]["affected"] == 0
 
 
-def test_meter(tmp_path, monkeypatch):
+def test_local_repeat_outlier():
+    import audit as au
+
+    def series(first, second):
+        rows = [dict(sample=i, seconds=i/2, rms_db=x) for i, x in enumerate([first, second]+[0]*30)]
+        return dict(events=rows, metrics={"rms_db": 0})
+
+    a, repeat = series(0, 0), series(-12, 0)
+    assert au.screen(a, repeat, a)["rms_db"]["affected"] == 0
+    change = au.screen(a, repeat, series(0, -3))["rms_db"]
+    assert change["affected"] == 1 and change["worst"]["beat"] == 2
+    assert change["worst"]["delta_db"] == -3
+
+
+def test_meter(tmp_path):
     import shutil
+    if not shutil.which("ffmpeg"):
+        pytest.skip("FFmpeg not installed")
+    t = np.arange(48000)/48000
+    sf.write(tmp_path/"tone.wav", .1*np.sin(2*np.pi*1000*t), 48000, subtype="FLOAT")
+    tone = dict(schema=1, tracks={"A": dict(bpm=120, mix="tone.wav", sections={"busy": [0, 2]})})
+    r = cli(tmp_path, tone, True, "--lufs")["tracks"]["A"]
+    assert r["lufs"] == pytest.approx(-23, abs=.15)
+    assert r["true_peak_dbtp"] == pytest.approx(-20, abs=.1)
+
+
+def test_meter_unavailable(tmp_path, monkeypatch):
     spec = case(tmp_path)
-    if shutil.which("ffmpeg"):
-        t = np.arange(48000)/48000
-        sf.write(tmp_path/"tone.wav", .1*np.sin(2*np.pi*1000*t), 48000, subtype="FLOAT")
-        tone = dict(schema=1, tracks={"A": dict(bpm=120, mix="tone.wav", sections={"busy": [0, 2]})})
-        r = cli(tmp_path, tone, True, "--lufs")["tracks"]["A"]
-        assert r["lufs"] == pytest.approx(-23, abs=.15)
-        assert r["true_peak_dbtp"] == pytest.approx(-20, abs=.1)
     monkeypatch.setenv("PATH", str(tmp_path))
     assert "FFmpeg" in cli(tmp_path, spec, False, "--lufs")
 
@@ -131,11 +149,12 @@ def test_invalid(tmp_path):
         cli(tmp_path, spec, False)
     for malformed in ([], {"schema": 1, "tracks": ["A"]}, dict(schema=1, tracks={"A": "mix"})):
         cli(tmp_path, malformed, False)
-    t["A"] = dict(original, mix="bad.wav")
-    for i, bad in enumerate((np.zeros((96, 2)), np.ones((100, 3)), np.array([np.nan]))):
+    t["A"] = dict(bpm=120, sections=original["sections"])
+    for i, (channels, value, reason) in enumerate(((2, 0., "silent mix"), (3, 1., "layout"),
+                                                   (2, np.nan, "non-finite"))):
         t["A"]["mix"] = f"bad{i}.wav"
-        sf.write(tmp_path/t["A"]["mix"], bad, 48000, subtype="FLOAT")
-        cli(tmp_path, spec, False)
+        sf.write(tmp_path/t["A"]["mix"], np.full((192000, channels), value), 48000, subtype="FLOAT")
+        assert reason in cli(tmp_path, spec, False)
     t["A"]["mix"] = "bad.wav"
     (tmp_path/"bad.wav").write_bytes((tmp_path/"mix.wav").read_bytes()[:-32])
     assert "truncated" in cli(tmp_path, spec, False)
